@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota FICTÍCIA da SEFAZ simulada (ALINHAVO_SEFAZ=simulada). Chave, CNPJ e EANs têm dígitos válidos, mas não existem. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe52261211222333000181550010000005671000567891" versao="4.00">
+      <ide>
+        <cUF>52</cUF>
+        <cNF>00056789</cNF>
+        <natOp>VENDA DE MERCADORIA</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>567</nNF>
+        <dhEmi>2026-12-03T16:40:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>KIDS EXEMPLO COMERCIO LTDA</xNome>
+        <xFant>Kids Exemplo</xFant>
+      </emit>
+      <dest>
+        <CNPJ>98765432000198</CNPJ>
+        <xNome>M DINIZ MULTIMARCAS</xNome>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>VES-FLO-AM-4</cProd>
+          <cEAN>7892000002015</cEAN>
+          <xProd>VESTIDO INFANTIL FLORAL AMARELO 4</xProd>
+          <NCM>62044200</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>4.0000</qCom>
+          <vUnCom>39.9000000000</vUnCom>
+          <vProd>159.60</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>VES-FLO-AM-6</cProd>
+          <cEAN>7892000002022</cEAN>
+          <xProd>VESTIDO INFANTIL FLORAL AMARELO 6</xProd>
+          <NCM>62044200</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>4.0000</qCom>
+          <vUnCom>39.9000000000</vUnCom>
+          <vProd>159.60</vProd>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>VES-FLO-AM-8</cProd>
+          <cEAN>7892000002039</cEAN>
+          <xProd>VESTIDO INFANTIL FLORAL AMARELO 8</xProd>
+          <NCM>62044200</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>3.0000</qCom>
+          <vUnCom>39.9000000000</vUnCom>
+          <vProd>119.70</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vProd>438.90</vProd>
+          <vNF>438.90</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <chNFe>52261211222333000181550010000005671000567891</chNFe>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>

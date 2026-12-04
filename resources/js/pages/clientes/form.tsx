@@ -1,0 +1,155 @@
+import { Campo, classeCampo } from '@/components/campo';
+import { Cabecalho, Tabela, Td, Th } from '@/components/pagina';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import AppLayout from '@/layouts/app-layout';
+import { dinheiro, mascaraCpf, mascaraTelefone } from '@/lib/formato';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { LoaderCircle } from 'lucide-react';
+import { type FormEventHandler } from 'react';
+import { type Cliente } from './index';
+
+interface Historico {
+    total: number;
+    compras: number;
+    ultima: string | null;
+    lista: { id: number; numero: string; quando: string; canal: string; pecas: number; total: number; vendedor: string; cancelada: boolean }[];
+}
+
+/** RF35: o que o cliente já comprou (loja e, na fase 2, site). */
+function HistoricoCompras({ historico }: { historico: Historico }) {
+    return (
+        <section className="flex max-w-3xl flex-col gap-3">
+            <h2 className="font-serif text-2xl font-semibold">Compras</h2>
+            {historico.compras === 0 ? (
+                <p className="text-muted-foreground text-sm">Nenhuma compra ainda.</p>
+            ) : (
+                <>
+                    <p className="text-sm">
+                        <b>{historico.compras}</b> {historico.compras === 1 ? 'compra' : 'compras'} · <b>{dinheiro(historico.total)}</b> no total ·
+                        última em {historico.ultima} · ticket médio {dinheiro(historico.total / historico.compras)}
+                    </p>
+                    <Tabela minimo={560}>
+                        <thead>
+                            <tr>
+                                <Th>Venda</Th>
+                                <Th>Quando</Th>
+                                <Th>Canal</Th>
+                                <Th>Vendedor</Th>
+                                <Th direita>Peças</Th>
+                                <Th direita>Total</Th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {historico.lista.map((v) => (
+                                <tr key={v.id} className={v.cancelada ? 'opacity-60' : ''}>
+                                    <Td>
+                                        <Link href={route('vendas.show', v.id)} className="text-dourado-texto font-mono font-semibold">
+                                            {v.numero}
+                                        </Link>
+                                        {v.cancelada && <span className="ml-2 text-xs text-[#8a2a1b]">cancelada</span>}
+                                    </Td>
+                                    <Td>{v.quando}</Td>
+                                    <Td>{v.canal}</Td>
+                                    <Td>{v.vendedor}</Td>
+                                    <Td direita className="font-mono">
+                                        {v.pecas}
+                                    </Td>
+                                    <Td direita className="font-mono">
+                                        {dinheiro(v.total)}
+                                    </Td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Tabela>
+                </>
+            )}
+        </section>
+    );
+}
+
+export default function ClienteForm({ cliente, historico }: { cliente: Cliente | null; historico?: Historico }) {
+    const editando = cliente !== null;
+    const { data, setData, post, put, processing, errors } = useForm({
+        nome: cliente?.nome ?? '',
+        cpf: cliente?.cpf ?? '',
+        telefone: cliente?.telefone ?? '',
+        email: cliente?.email ?? '',
+    });
+
+    const salvar: FormEventHandler = (e) => {
+        e.preventDefault();
+        if (editando) put(route('clientes.update', cliente.id));
+        else post(route('clientes.store'));
+    };
+
+    return (
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Clientes', href: '/clientes' },
+                { title: editando ? 'Editar' : 'Novo', href: '#' },
+            ]}
+        >
+            <Head title={editando ? `Editar ${cliente.nome}` : 'Novo cliente'} />
+            <div className="flex flex-1 flex-col gap-6 p-6 md:p-8">
+                <Cabecalho titulo={editando ? 'Editar cliente' : 'Novo cliente'} voltar={{ href: route('clientes.index'), rotulo: 'Clientes' }} />
+
+                <form onSubmit={salvar} className="bg-card grid max-w-3xl gap-5 rounded-xl border p-6 sm:grid-cols-2">
+                    <Campo id="nome" rotulo="Nome completo" erro={errors.nome} className="sm:col-span-2">
+                        <Input
+                            id="nome"
+                            className={classeCampo}
+                            value={data.nome}
+                            onChange={(e) => setData('nome', e.target.value)}
+                            required
+                            autoFocus
+                        />
+                    </Campo>
+                    <Campo id="cpf" rotulo="CPF" erro={errors.cpf}>
+                        <Input
+                            id="cpf"
+                            className={`${classeCampo} font-mono`}
+                            value={data.cpf}
+                            onChange={(e) => setData('cpf', mascaraCpf(e.target.value))}
+                            inputMode="numeric"
+                            placeholder="000.000.000-00"
+                            required
+                        />
+                    </Campo>
+                    <Campo id="telefone" rotulo="Telefone / WhatsApp" erro={errors.telefone}>
+                        <Input
+                            id="telefone"
+                            className={classeCampo}
+                            value={data.telefone}
+                            onChange={(e) => setData('telefone', mascaraTelefone(e.target.value))}
+                            inputMode="tel"
+                            placeholder="(64) 9 0000-0000"
+                            required
+                        />
+                    </Campo>
+                    <Campo id="email" rotulo="E-mail (opcional)" erro={errors.email} className="sm:col-span-2">
+                        <Input
+                            id="email"
+                            type="email"
+                            className={classeCampo}
+                            value={data.email}
+                            onChange={(e) => setData('email', e.target.value)}
+                        />
+                    </Campo>
+
+                    <div className="flex gap-3 sm:col-span-2">
+                        <Button type="submit" className="h-11" disabled={processing}>
+                            {processing && <LoaderCircle className="animate-spin" />}
+                            {editando ? 'Salvar alterações' : 'Cadastrar cliente'}
+                        </Button>
+                        <Button asChild variant="outline" className="h-11">
+                            <Link href={route('clientes.index')}>Cancelar</Link>
+                        </Button>
+                    </div>
+                </form>
+
+                {historico && <HistoricoCompras historico={historico} />}
+            </div>
+        </AppLayout>
+    );
+}

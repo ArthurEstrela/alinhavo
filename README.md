@@ -1,0 +1,161 @@
+# Alinhavo
+
+Sistema de gestão para lojas de moda: PDV, estoque com grade, entrada de mercadoria pela nota do fornecedor e site próprio, tudo no mesmo estoque. Uma instalação atende várias lojas. A M Diniz Multimarcas é a loja piloto.
+
+**Stack:** Laravel 12 (PHP 8.2+) · PostgreSQL · Redis · Inertia + React + TypeScript · Tailwind CSS 4.
+
+## Como rodar no Windows
+
+### 1. Instale as ferramentas (uma vez)
+
+- **[Laravel Herd](https://herd.laravel.com/windows)**: já traz PHP, Composer e Node. (Alternativa: Laragon.)
+- **Banco PostgreSQL**, de um destes jeitos:
+  - **Docker Desktop** e, na pasta do projeto, `docker compose up -d` (sobe PostgreSQL e Redis com o `docker-compose.yml`); ou
+  - o instalador do PostgreSQL 16 para Windows, criando um banco chamado `alinhavo`.
+- **Git for Windows.** Ele traz o `openssl` de linha de comando, usado para abrir certificados A1 em formato antigo; confira com `openssl version` no terminal.
+- **Extensão SOAP do PHP** (a biblioteca da SEFAZ exige). No Herd: *PHP › Extensions* e ligue `soap`. No Docker de produção: `docker-php-ext-install soap`.
+
+### 2. Prepare o projeto (uma vez)
+
+No terminal, dentro da pasta do projeto:
+
+```bash
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+```
+
+Abra o `.env` e confira o banco. Com o `docker-compose.yml` do projeto, a senha é `postgres`:
+
+```
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=alinhavo
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+```
+
+Crie as tabelas e os dados de exemplo:
+
+```bash
+php artisan migrate --seed
+```
+
+### 3. Rode
+
+Em dois terminais:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+Abra http://localhost:8000.
+
+**Acessos de exemplo** (senha `senha123`):
+
+| E-mail | Loja | Perfil |
+|---|---|---|
+| admin@mdiniz.test | M Diniz Multimarcas | Administrador |
+| juliana@mdiniz.test | M Diniz Multimarcas | Vendedor |
+| admin@exemplo.test | Loja Exemplo | Administrador |
+
+Entre com as duas lojas para ver que uma não enxerga os dados da outra. A M Diniz já vem com categorias, fornecedores, clientes, 9 produtos com estoque e uma nota importada esperando conferência.
+
+**SEFAZ simulada.** O `.env.example` vem com `ALINHAVO_SEFAZ=simulada`: a leitura do DANFE funciona sem certificado, só com a nota de exemplo. Para ver o fluxo, em *Notas de entrada* digite a chave `52261211222333000181550010000005671000567891`. **Em produção use `ALINHAVO_SEFAZ=real`.**
+
+## Comandos úteis
+
+```bash
+php artisan test                    # roda os testes
+php artisan migrate:fresh --seed    # recria o banco do zero com os dados de exemplo
+php artisan alinhavo:criar-loja     # cadastra uma loja nova com o primeiro administrador
+php artisan alinhavo:consultar-sefaz # tenta de novo as notas que a SEFAZ ainda não liberou
+php artisan schedule:work           # roda as tarefas agendadas no desenvolvimento (em produção: cron com schedule:run a cada minuto)
+./vendor/bin/pint                   # formata o PHP
+npm run lint && npm run format      # confere e formata o front-end
+```
+
+## Produção
+
+Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o agendador, PostgreSQL, Redis, HTTPS automático (Caddy) e backup diário. O passo a passo para a VPS e o checklist de implantação de uma loja estão em **[docs/IMPLANTACAO.md](docs/IMPLANTACAO.md)**.
+
+## Regras da arquitetura
+
+**Várias lojas (multi-tenancy).** Uma instalação, um banco, e toda tabela de dados de loja tem `loja_id`.
+
+- Todo modelo com dados de uma loja usa o trait `App\Models\Concerns\PertenceALoja`:
+  - as consultas só enxergam a loja atual;
+  - o `loja_id` é preenchido sozinho ao criar;
+  - **sem loja definida, nada é devolvido** (falha fechada).
+- A loja atual fica em `App\Support\LojaAtual`. O middleware `DefinirLojaAtual` a define a partir do usuário logado.
+- Comandos e seeders que precisam ver todas as lojas usam `app(LojaAtual::class)->semEscopo(fn () => ...)`. Jobs de uma loja usam `comLoja($id, fn () => ...)`.
+- `User` é a exceção (o login precisa achar o usuário antes de saber a loja): telas de usuários sempre partem de `$request->user()->loja->usuarios()`.
+
+**Perfis.** `App\Enums\Perfil` (administrador e vendedor). Nas rotas, use `->middleware('perfil:administrador')`.
+
+**Produtos e variações.**
+- A **categoria** define como os produtos variam: até dois atributos (em moda, Tamanho e Cor) e a grade do primeiro (P, M, G, GG). A categoria também pode marcar "controlar validade e lote", preparado para cosméticos no futuro.
+- Cada combinação (ex.: M · Preta) é uma **variação** (`Variacao`). É ela que vai ter estoque e etiqueta.
+- **Códigos de cada variação:**
+  - o código de barras do fabricante (EAN), quando existe;
+  - um EAN-13 interno começando com 2 (faixa de uso interno da GS1), gerado sozinho.
+  
+  A etiqueta usa o do fabricante e, sem ele, o interno.
+- Variação que sai da grade fica **inativa**, nunca é apagada, porque o histórico de estoque e vendas aponta para ela.
+- Código interno do produto: sequencial por loja (00001, 00002…).
+- O preço sugerido segue `App\Support\Dinheiro::precoSugerido` (custo × margem, terminando em ,90). A mesma regra está em `resources/js/lib/formato.ts`.
+
+**Estoque.**
+- O saldo fica em `variacoes.quantidade`; cada mudança grava uma linha em `movimentacoes_estoque` (tipo, quantidade, saldo depois, motivo, quem, origem).
+- **Toda mudança de saldo passa por `App\Estoque\Estoque::movimentar()`.** Nunca altere `quantidade` direto.
+- A baixa é um `UPDATE ... WHERE quantidade >= n`: duas vendas da última peça ao mesmo tempo (balcão e site) nunca deixam negativo; a segunda recebe `EstoqueInsuficiente`. No PostgreSQL ainda há um `CHECK (quantidade >= 0)`.
+- Ajuste é sempre por contagem ("quanto tem de fato") e exige motivo (`App\Enums\MotivoAjuste`).
+- Estoque mínimo: o do produto ou, em branco, o padrão da loja. Abaixo dele, a variação aparece em alerta.
+
+**Notas de fornecedor.**
+- `App\Fiscal\LeitorNfe` lê o XML (com ou sem o protocolo). Recusa NFC-e, XML com DOCTYPE, nota não autorizada e nota emitida para outro CNPJ.
+- `App\Fiscal\ImportarNota` grava a nota como **pendente**: o estoque só entra depois da conferência. A mesma chave não entra duas vezes na mesma loja.
+- Itens chegam ligados quando o EAN já está cadastrado ou quando o código do fornecedor (`cProd`) já foi ligado numa conferência anterior (`vinculos_fornecedor`).
+
+**SEFAZ** (`App\Fiscal\Sefaz`).
+- Interface `Sefaz` com duas implementações: `SefazSpedNfe` (de verdade, biblioteca sped-nfe com o certificado da loja) e `SefazSimulada`. `config/alinhavo.php` escolhe; os testes usam sempre a simulada (`phpunit.xml`).
+- `BuscarNotaNaSefaz`: consulta a chave (consChNFe); se vier só o resumo, registra a Ciência da Operação (210210) e consulta de novo; com o XML, importa como se fosse o arquivo. Respeita a NT 2014.002: até 20 consultas por chave por hora, 1 h de espera depois de "nenhum documento" (137) e 1 h de pausa na loja inteira depois de "consumo indevido" (656). O que não dá na hora fica em `consultas_sefaz` e o comando `alinhavo:consultar-sefaz` (agendado a cada 10 min) tenta de novo, no máximo 12 vezes.
+- Certificado A1 (`CertificadoDigital`): um por loja, arquivo e senha criptografados com a `APP_KEY` (**trocar a APP_KEY invalida os certificados guardados**). `LeitorCertificado` converte na hora os .pfx em formato antigo (RC2/3DES) que o OpenSSL 3 não abre. O CNPJ base do certificado precisa ser o da loja. Aviso no Início a partir de 30 dias do vencimento.
+- `tests/Fixtures/certificado-teste*.pfx` são certificados **de teste** autoassinados (senha `1234`), sem valor nenhum.
+
+**Caixa e vendas** (`App\Vendas`).
+- `RegistrarVenda`: preço e custo vêm sempre do cadastro (a tela só manda peça e quantidade). Contas em centavos inteiros (`Centavos`). Desconto do vendedor limitado pela configuração da loja; o administrador não tem limite. A soma dos pagamentos tem que fechar com o total; no dinheiro, o que passa vira troco. Vários pagamentos por venda.
+- Tudo numa transação: se uma peça acabar no meio (outro caixa ou o site vendeu), a venda inteira volta. O número da venda é sequencial por loja.
+- `CancelarVenda`: só administrador, com motivo; as peças voltam ao estoque.
+- O comprovante (`/vendas/{id}/comprovante`) é para bobina de 80 mm e diz "Não é documento fiscal" até a NFC-e (fase 1.5).
+- O custo de cada item fica guardado na venda, então o lucro dos relatórios não muda quando o custo do produto muda depois.
+
+**Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
+
+**Conferência da nota** (`App\Fiscal\ConferenciaNota`).
+- Cada item vai para um ou mais **destinos** (`nota_item_destinos`: variação + quantidade). Assim um item "10 camisetas sortidas" pode ser dividido entre P, M e G.
+- Item sem produto: vira produto novo junto com os outros tamanhos/cores do mesmo modelo (a tela agrupa pelo nome sugerido por `App\Fiscal\DescricaoItem`), é ligado a um produto que já existe (inclusive criando um tamanho/cor novo) ou sai da entrada.
+- Ao confirmar, numa transação com a nota travada: cadastra o fornecedor se faltar (RF14), soma o estoque com o custo por peça (valor do item ÷ peças que chegaram), atualiza preço de venda e, se marcado, o custo; guarda o vínculo `cProd → variação` (só para item não dividido) e o EAN da nota na variação que não tinha.
+- A contagem pelo leitor fica só na tela; o botão "Usar a contagem" copia para as quantidades.
+- `tests/Fixtures/nfe-exemplo.xml` é uma nota **fictícia** (CNPJs e chave com dígitos válidos, mas inexistentes).
+
+**Outras regras:**
+- Configurar, nunca customizar: nada de funcionalidade "só para uma loja".
+- CNPJ sempre como texto, porque a SEFAZ já prevê CNPJ alfanumérico. `App\Support\Documento` valida os dois formatos.
+- Etiquetas: impressora térmica de 50 × 30 mm ou folha A4 Pimaco (63,5 × 33,9 mm). Na primeira impressão, confira o alinhamento.
+- Textos da interface em português.
+
+## Andamento
+
+| Sprint | Entrega | Situação |
+|---|---|---|
+| S1 | Fundação: várias lojas, login, perfis, usuários, layout | **Feita** |
+| S2 | Produtos com variações, categorias, fornecedores, clientes, etiquetas | **Feita** |
+| S3 | Estoque, entrada manual, importação do XML | **Feita** |
+| S4 | Conferência da nota | **Feita** |
+| S5 | Leitura do DANFE na SEFAZ (sped-nfe) | **Feita** (falta testar com certificado e nota reais) |
+| S6 | Caixa (PDV), comprovante, vendas e cancelamento | **Feita** |
+| S7 | Relatórios, painel do dia, histórico do cliente, carga por planilha, produção em Docker | **Feita** (falta a VPS e a implantação na loja) |

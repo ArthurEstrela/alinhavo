@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Illuminate\Http\Request;
+use Inertia\Middleware;
+
+class HandleInertiaRequests extends Middleware
+{
+    protected $rootView = 'app';
+
+    public function version(Request $request): ?string
+    {
+        return parent::version($request);
+    }
+
+    /**
+     * Dados que toda tela recebe.
+     *
+     * @return array<string, mixed>
+     */
+    public function share(Request $request): array
+    {
+        $usuario = $request->user();
+        $usuario?->loadMissing('loja');
+
+        return [
+            ...parent::share($request),
+            'name' => config('app.name'),
+            'auth' => [
+                'user' => $usuario ? [
+                    'id' => $usuario->id,
+                    'name' => $usuario->name,
+                    'email' => $usuario->email,
+                    'email_verified_at' => $usuario->email_verified_at,
+                    'perfil' => $usuario->perfil->value,
+                    'eAdministrador' => $usuario->eAdministrador(),
+                    'created_at' => $usuario->created_at,
+                    'updated_at' => $usuario->updated_at,
+                ] : null,
+                'loja' => $usuario ? [
+                    'id' => $usuario->loja->id,
+                    'nome' => $usuario->loja->nome,
+                ] : null,
+            ],
+            'flash' => [
+                'sucesso' => fn () => $request->session()->get('sucesso'),
+                'clienteCriado' => fn () => $request->session()->get('clienteCriado'),
+            ],
+        ];
+    }
+}

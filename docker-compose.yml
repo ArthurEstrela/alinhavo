@@ -1,0 +1,23 @@
+# Banco de dados e Redis para desenvolvimento.
+# O Laravel e o Vite rodam direto no Windows (Herd ou Laragon); só os serviços ficam no Docker.
+#   docker compose up -d     -> liga
+#   docker compose down      -> desliga (os dados ficam guardados no volume)
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: alinhavo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - alinhavo-postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  alinhavo-postgres:

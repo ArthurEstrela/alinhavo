@@ -1,0 +1,7 @@
+<?php
+
+use Illuminate\Support\Facades\Schedule;
+
+// Notas lidas pelo DANFE que a SEFAZ ainda não liberou (RF21, RF22).
+// Em produção: um cron com "php artisan schedule:run" a cada minuto.
+Schedule::command('alinhavo:consultar-sefaz')->everyTenMinutes()->withoutOverlapping();

@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Middleware\DefinirLojaAtual;
+use App\Http\Middleware\ExigirPerfil;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+        // Em produção o HTTPS termina no Caddy: confia no cabeçalho X-Forwarded-*.
+        $middleware->trustProxies(at: '*');
+
+        $middleware->web(append: [
+            DefinirLojaAtual::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
+        ]);
+
+        // A loja precisa estar definida antes de o Laravel buscar os modelos da rota
+        // (/produtos/{produto}), senão o escopo por loja não acharia nada.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: DefinirLojaAtual::class,
+        );
+
+        $middleware->alias([
+            'perfil' => ExigirPerfil::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
+    })->create();

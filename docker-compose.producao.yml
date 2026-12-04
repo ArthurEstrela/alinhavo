@@ -1,0 +1,102 @@
+# Produção do Alinhavo numa VPS (todas as lojas no mesmo servidor).
+#   docker compose -f docker-compose.producao.yml --env-file .env up -d --build
+# Passo a passo completo em docs/IMPLANTACAO.md.
+services:
+  app:
+    build: .
+    image: alinhavo:producao
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AUTORUN_ENABLED: "true"            # migrations e caches do Laravel ao subir
+      AUTORUN_LARAVEL_STORAGE_LINK: "false"
+      SSL_MODE: "off"                    # o HTTPS fica no Caddy
+      NGINX_LISTEN_IP_PROTOCOL: "ipv4"   # algumas VPS vêm sem IPv6; o Caddy fala em IPv4 pela rede interna
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Agendador: tenta de novo as notas que a SEFAZ ainda não liberou (a cada 10 min).
+  agendador:
+    image: alinhavo:producao
+    restart: unless-stopped
+    env_file: .env
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    environment:
+      AUTORUN_ENABLED: "false"
+    healthcheck:
+      disable: true
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+
+  # HTTPS automático (Let's Encrypt) para o domínio do sistema.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${ALINHAVO_DOMINIO:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-dados:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+
+  # Cópia diária do banco: 7 diárias, 4 semanais e 6 mensais em ./backups.
+  # Leve ./backups para fora do servidor (docs/IMPLANTACAO.md, passo "Backup fora da VPS").
+  backup:
+    image: prodrigestivill/postgres-backup-local:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      SCHEDULE: "0 3 * * *"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  storage:
+  postgres:
+  redis:
+  caddy-dados:
+  caddy-config:

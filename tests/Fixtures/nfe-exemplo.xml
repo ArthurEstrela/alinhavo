@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota FICTÍCIA para testes: CNPJs, chave e códigos têm dígitos verificadores válidos, mas não existem. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe52261212345678000195550010000012341000123452" versao="4.00">
+      <ide>
+        <cUF>52</cUF>
+        <cNF>00012345</cNF>
+        <natOp>VENDA DE MERCADORIA</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>1234</nNF>
+        <dhEmi>2026-12-02T10:15:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+      </ide>
+      <emit>
+        <CNPJ>12345678000195</CNPJ>
+        <xNome>CONFECCOES EXEMPLO LTDA</xNome>
+        <xFant>Confecções Exemplo</xFant>
+      </emit>
+      <dest>
+        <CNPJ>98765432000198</CNPJ>
+        <xNome>M DINIZ MULTIMARCAS</xNome>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>CAM-BAS-PT-M</cProd>
+          <cEAN>7891000001011</cEAN>
+          <xProd>CAMISETA BASICA ALGODAO PRETA M</xProd>
+          <NCM>61091000</NCM>
+          <CFOP>5101</CFOP>
+          <uCom>UN</uCom>
+          <qCom>10.0000</qCom>
+          <vUnCom>24.9000000000</vUnCom>
+          <vProd>249.00</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>CAM-BAS-PT-G</cProd>
+          <cEAN>7891000001028</cEAN>
+          <xProd>CAMISETA BASICA ALGODAO PRETA G</xProd>
+          <NCM>61091000</NCM>
+          <CFOP>5101</CFOP>
+          <uCom>UN</uCom>
+          <qCom>10.0000</qCom>
+          <vUnCom>24.9000000000</vUnCom>
+          <vProd>249.00</vProd>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>CAL-JNS-AZ-38</cProd>
+          <cEAN>7891000001035</cEAN>
+          <xProd>CALCA JEANS FEM SKINNY AZUL 38</xProd>
+          <NCM>62046200</NCM>
+          <CFOP>5101</CFOP>
+          <uCom>UN</uCom>
+          <qCom>6.0000</qCom>
+          <vUnCom>69.9000000000</vUnCom>
+          <vProd>419.40</vProd>
+        </prod>
+      </det>
+      <det nItem="4">
+        <prod>
+          <cProd>BOL-TIR-CA</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>BOLSA TIRACOLO CARAMELO</xProd>
+          <NCM>42022210</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>5.0000</qCom>
+          <vUnCom>35.0400000000</vUnCom>
+          <vProd>175.20</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vProd>1092.60</vProd>
+          <vNF>1092.60</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <chNFe>52261212345678000195550010000012341000123452</chNFe>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>

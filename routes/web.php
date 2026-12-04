@@ -1,0 +1,138 @@
+<?php
+
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\CertificadoController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ConferenciaNotaController;
+use App\Http\Controllers\EntradaController;
+use App\Http\Controllers\EstoqueController;
+use App\Http\Controllers\EtiquetaController;
+use App\Http\Controllers\FornecedorController;
+use App\Http\Controllers\ImportacaoController;
+use App\Http\Controllers\InicioController;
+use App\Http\Controllers\LojaController;
+use App\Http\Controllers\NotaEntradaController;
+use App\Http\Controllers\ProdutoController;
+use App\Http\Controllers\RelatorioController;
+use App\Http\Controllers\SefazController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VendaController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('inicio') : redirect()->route('login');
+})->name('home');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('inicio', InicioController::class)->name('inicio');
+
+    // Administrador e vendedor -------------------------------------------------
+
+    // RF10: todos consultam produtos.
+    Route::get('produtos', [ProdutoController::class, 'index'])->name('produtos.index');
+
+    // RF24, RF27: todos consultam o estoque e o histórico.
+    Route::get('estoque', [EstoqueController::class, 'index'])->name('estoque.index');
+    Route::get('estoque/{produto}', [EstoqueController::class, 'show'])->name('estoque.show');
+
+    // RF41–RF52: caixa. Vendedor e administrador vendem.
+    Route::get('caixa', [VendaController::class, 'create'])->name('vendas.create');
+    Route::get('caixa/buscar', [VendaController::class, 'buscar'])->name('vendas.buscar');
+    Route::get('caixa/clientes', [VendaController::class, 'clientes'])->name('vendas.clientes');
+    Route::post('vendas', [VendaController::class, 'store'])->name('vendas.store');
+    Route::get('vendas', [VendaController::class, 'index'])->name('vendas.index');
+    Route::get('vendas/{venda}', [VendaController::class, 'show'])->name('vendas.show');
+    Route::get('vendas/{venda}/comprovante', [VendaController::class, 'comprovante'])->name('vendas.comprovante');
+
+    // RF31–RF34: vendedor também cadastra e edita clientes.
+    Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');
+    Route::get('clientes/novo', [ClienteController::class, 'create'])->name('clientes.create');
+    Route::post('clientes', [ClienteController::class, 'store'])->name('clientes.store');
+    Route::get('clientes/{cliente}/editar', [ClienteController::class, 'edit'])->name('clientes.edit');
+    Route::put('clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
+
+    // Só administrador ---------------------------------------------------------
+    Route::middleware('perfil:administrador')->group(function () {
+        Route::get('produtos/novo', [ProdutoController::class, 'create'])->name('produtos.create');
+        // Carga inicial por planilha (implantação).
+        Route::get('produtos/importar', [ImportacaoController::class, 'create'])->name('importacao.create');
+        Route::get('produtos/importar/modelo', [ImportacaoController::class, 'modelo'])->name('importacao.modelo');
+        Route::post('produtos/importar', [ImportacaoController::class, 'conferir'])->name('importacao.conferir');
+        Route::post('produtos/importar/confirmar', [ImportacaoController::class, 'importar'])->name('importacao.importar');
+        Route::post('produtos', [ProdutoController::class, 'store'])->name('produtos.store');
+        Route::get('produtos/{produto}/editar', [ProdutoController::class, 'edit'])->name('produtos.edit');
+        Route::put('produtos/{produto}', [ProdutoController::class, 'update'])->name('produtos.update');
+        Route::patch('produtos/{produto}/situacao', [ProdutoController::class, 'alternarSituacao'])->name('produtos.situacao');
+        Route::get('etiquetas', EtiquetaController::class)->name('etiquetas');
+
+        // RF36–RF40, RF53
+        Route::get('relatorios', RelatorioController::class)->name('relatorios');
+
+        // RF48: só o administrador cancela venda.
+        Route::post('vendas/{venda}/cancelar', [VendaController::class, 'cancelar'])->name('vendas.cancelar');
+
+        // RF28: ajuste com motivo.
+        Route::post('estoque/{produto}/ajuste', [EstoqueController::class, 'ajustar'])->name('estoque.ajustar');
+
+        // RF11, RF25: entrada manual.
+        Route::get('entradas', [EntradaController::class, 'index'])->name('entradas.index');
+        Route::get('entradas/nova', [EntradaController::class, 'create'])->name('entradas.create');
+        Route::get('entradas/buscar', [EntradaController::class, 'buscar'])->name('entradas.buscar');
+        Route::post('entradas', [EntradaController::class, 'store'])->name('entradas.store');
+        Route::get('entradas/{entrada}', [EntradaController::class, 'show'])->name('entradas.show');
+
+        // RF12, RF13, RF19: notas de fornecedor pelo XML.
+        Route::get('notas', [NotaEntradaController::class, 'index'])->name('notas.index');
+        Route::post('notas', [NotaEntradaController::class, 'store'])->name('notas.store');
+
+        // RF21, RF22: nota pelo código de barras do DANFE.
+        Route::post('notas/sefaz', [SefazController::class, 'buscar'])->name('sefaz.buscar');
+        Route::post('notas/sefaz/{consulta}/tentar', [SefazController::class, 'tentar'])->name('sefaz.tentar');
+        Route::delete('notas/sefaz/{consulta}', [SefazController::class, 'destroy'])->name('sefaz.destroy');
+        Route::get('notas/{nota}', [NotaEntradaController::class, 'show'])->name('notas.show');
+
+        // RF14–RF18: conferência da nota.
+        Route::scopeBindings()->group(function () {
+            Route::post('notas/{nota}/itens/{item}/destinos', [ConferenciaNotaController::class, 'destinos'])->name('notas.itens.destinos');
+            Route::patch('notas/{nota}/itens/{item}/ignorar', [ConferenciaNotaController::class, 'ignorar'])->name('notas.itens.ignorar');
+        });
+        Route::post('notas/{nota}/produtos', [ConferenciaNotaController::class, 'produto'])->name('notas.produtos');
+        Route::post('notas/{nota}/confirmar', [ConferenciaNotaController::class, 'confirmar'])->name('notas.confirmar');
+        Route::post('notas/{nota}/descartar', [ConferenciaNotaController::class, 'descartar'])->name('notas.descartar');
+        Route::post('notas/{nota}/reabrir', [ConferenciaNotaController::class, 'reabrir'])->name('notas.reabrir');
+
+        Route::get('categorias', [CategoriaController::class, 'index'])->name('categorias.index');
+        Route::get('categorias/nova', [CategoriaController::class, 'create'])->name('categorias.create');
+        Route::post('categorias', [CategoriaController::class, 'store'])->name('categorias.store');
+        Route::get('categorias/{categoria}/editar', [CategoriaController::class, 'edit'])->name('categorias.edit');
+        Route::put('categorias/{categoria}', [CategoriaController::class, 'update'])->name('categorias.update');
+        Route::patch('categorias/{categoria}/situacao', [CategoriaController::class, 'alternarSituacao'])->name('categorias.situacao');
+
+        Route::get('fornecedores', [FornecedorController::class, 'index'])->name('fornecedores.index');
+        Route::get('fornecedores/novo', [FornecedorController::class, 'create'])->name('fornecedores.create');
+        Route::post('fornecedores', [FornecedorController::class, 'store'])->name('fornecedores.store');
+        Route::get('fornecedores/{fornecedor}/editar', [FornecedorController::class, 'edit'])->name('fornecedores.edit');
+        Route::put('fornecedores/{fornecedor}', [FornecedorController::class, 'update'])->name('fornecedores.update');
+        Route::patch('fornecedores/{fornecedor}/situacao', [FornecedorController::class, 'alternarSituacao'])->name('fornecedores.situacao');
+
+        // RF03
+        Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::get('usuarios/novo', [UsuarioController::class, 'create'])->name('usuarios.create');
+        Route::post('usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::get('usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+        Route::put('usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::patch('usuarios/{usuario}/situacao', [UsuarioController::class, 'alternarSituacao'])->name('usuarios.situacao');
+
+        Route::get('loja', [LojaController::class, 'edit'])->name('loja.edit');
+        Route::put('loja', [LojaController::class, 'update'])->name('loja.update');
+
+        // RF23: certificado A1.
+        Route::get('loja/certificado', [CertificadoController::class, 'edit'])->name('certificado.edit');
+        Route::post('loja/certificado', [CertificadoController::class, 'update'])->name('certificado.update');
+        Route::put('loja/sefaz', [CertificadoController::class, 'configurar'])->name('sefaz.configurar');
+        Route::delete('loja/certificado', [CertificadoController::class, 'destroy'])->name('certificado.destroy');
+    });
+});
+
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

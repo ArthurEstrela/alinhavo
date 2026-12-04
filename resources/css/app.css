@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
+
+    --color-dourado: #c6a15b;
+    --color-dourado-texto: #7d5f24;
+    --color-dourado-claro: #f3ead7;
+    --color-grafite: #1c1b19;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar-background);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+:root {
+    /* Identidade Alinhavo: grafite + dourado sobre fundo areia */
+    --background: #f6f4f0;
+    --foreground: #1c1b19;
+    --card: #ffffff;
+    --card-foreground: #1c1b19;
+    --popover: #ffffff;
+    --popover-foreground: #1c1b19;
+    --primary: #1c1b19;
+    --primary-foreground: #ffffff;
+    --secondary: #f1eee8;
+    --secondary-foreground: #1c1b19;
+    --muted: #f1eee8;
+    --muted-foreground: #5e5a52;
+    --accent: #f3ead7;
+    --accent-foreground: #4a3b1c;
+    --destructive: #a12c2c;
+    --destructive-foreground: #ffffff;
+    --border: #e4dfd6;
+    --input: #d9d3c7;
+    --ring: #c6a15b;
+    --chart-1: #1c1b19;
+    --chart-2: #c6a15b;
+    --chart-3: #2f7a43;
+    --chart-4: #9a4a0b;
+    --chart-5: #1f4e79;
+    --radius: 0.625rem;
+    --sidebar-background: #1c1b19;
+    --sidebar-foreground: #d8d1c3;
+    --sidebar-primary: #c6a15b;
+    --sidebar-primary-foreground: #1c1b19;
+    --sidebar-accent: #2e2b26;
+    --sidebar-accent-foreground: #e2c589;
+    --sidebar-border: #34312c;
+    --sidebar-ring: #c6a15b;
+}
+
+.dark {
+    --background: hsl(0, 0%, 3.9%);
+    --foreground: hsl(0, 0%, 98%);
+    --card: hsl(0, 0%, 3.9%);
+    --card-foreground: hsl(0, 0%, 98%);
+    --popover: hsl(0, 0%, 3.9%);
+    --popover-foreground: hsl(0, 0%, 98%);
+    --primary: hsl(0, 0%, 98%);
+    --primary-foreground: hsl(0, 0%, 9%);
+    --secondary: hsl(0, 0%, 14.9%);
+    --secondary-foreground: hsl(0, 0%, 98%);
+    --muted: hsl(0, 0%, 6.9%);
+    --muted-foreground: hsl(0, 0%, 63.9%);
+    --accent: hsl(0, 0%, 14.9%);
+    --accent-foreground: hsl(0, 0%, 98%);
+    --destructive: hsl(0, 84%, 60%);
+    --destructive-foreground: hsl(0, 0%, 98%);
+    --border: hsl(0, 0%, 14.9%);
+    --input: hsl(0, 0%, 14.9%);
+    --ring: #c6a15b;
+    --chart-1: hsl(220, 70%, 50%);
+    --chart-2: hsl(160, 60%, 45%);
+    --chart-3: hsl(30, 80%, 55%);
+    --chart-4: hsl(280, 65%, 60%);
+    --chart-5: hsl(340, 75%, 55%);
+    --sidebar-background: #141311;
+    --sidebar-foreground: #d8d1c3;
+    --sidebar-primary: #c6a15b;
+    --sidebar-primary-foreground: #1c1b19;
+    --sidebar-accent: #2e2b26;
+    --sidebar-accent-foreground: #e2c589;
+    --sidebar-border: #2a2824;
+    --sidebar-ring: #c6a15b;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/* Etiquetas ------------------------------------------------------------------ */
+.etiquetas-termica .etiqueta {
+    width: 50mm;
+    height: 30mm;
+}
+
+.etiquetas-a4 .etiqueta {
+    width: 63.5mm;
+    height: 33.9mm;
+}
+
+.area-impressao {
+    display: none;
+}
+
+@page termica {
+    size: 50mm 30mm;
+    margin: 0;
+}
+
+/* Comprovante de venda: bobina térmica de 80 mm (área útil ~72 mm). */
+@page cupom {
+    size: 80mm auto;
+    margin: 4mm;
+}
+
+@page a4 {
+    size: A4;
+    margin: 12.9mm 7.25mm;
+}
+
+@media print {
+    body > *:not(.area-impressao) {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .area-impressao {
+        display: block;
+    }
+
+    .area-impressao.cupom {
+        page: cupom;
+        width: 72mm;
+        font-size: 11px;
+        color: black;
+    }
+
+    .area-impressao.etiquetas-termica .etiqueta {
+        page: termica;
+        break-after: page;
+    }
+
+    .area-impressao.etiquetas-a4 {
+        page: a4;
+        display: grid;
+        grid-template-columns: repeat(3, 63.5mm);
+        grid-auto-rows: 33.9mm;
+        column-gap: 2.5mm;
+    }
+
+    .area-impressao.etiquetas-a4 .etiqueta {
+        break-inside: avoid;
+    }
+}
+
+/* Cormorant usa algarismos "antigos" (1, 9 descendo da linha); nos números do sistema ficam confusos. */
+.font-serif {
+    font-variant-numeric: lining-nums;
+}

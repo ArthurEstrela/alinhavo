@@ -1,0 +1,69 @@
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BarChart3,
+    Boxes,
+    Factory,
+    FileText,
+    House,
+    Layers,
+    PackagePlus,
+    Receipt,
+    Settings2,
+    ShoppingBag,
+    Tag,
+    UserRound,
+    Users,
+} from 'lucide-react';
+import AppLogo from './app-logo';
+
+const itensLoja: NavItem[] = [
+    { title: 'Início', url: '/inicio', icon: House },
+    { title: 'Caixa', url: '/caixa', icon: ShoppingBag },
+    { title: 'Vendas', url: '/vendas', icon: Receipt },
+    { title: 'Produtos', url: '/produtos', icon: Tag },
+    { title: 'Estoque', url: '/estoque', icon: Boxes },
+    { title: 'Clientes', url: '/clientes', icon: UserRound },
+];
+
+const itensAdministracao: NavItem[] = [
+    { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
+    { title: 'Notas de entrada', url: '/notas', icon: FileText },
+    { title: 'Entradas', url: '/entradas', icon: PackagePlus },
+    { title: 'Categorias', url: '/categorias', icon: Layers },
+    { title: 'Fornecedores', url: '/fornecedores', icon: Factory },
+    { title: 'Usuários', url: '/usuarios', icon: Users },
+    { title: 'Configurações da loja', url: '/loja', icon: Settings2 },
+];
+
+export function AppSidebar() {
+    const { auth } = usePage<SharedData>().props;
+
+    return (
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="border-sidebar-border border-b py-4">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="lg" asChild className="hover:bg-transparent active:bg-transparent">
+                            <Link href="/inicio" prefetch>
+                                <AppLogo />
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarHeader>
+
+            <SidebarContent className="gap-4 pt-4">
+                <NavMain items={itensLoja} />
+                {auth.user.eAdministrador && <NavMain items={itensAdministracao} label="ADMINISTRAÇÃO" />}
+            </SidebarContent>
+
+            <SidebarFooter>
+                <NavUser />
+            </SidebarFooter>
+        </Sidebar>
+    );
+}
