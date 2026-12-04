@@ -1,0 +1,83 @@
+# Ambiente de TESTE completo no Docker do seu computador (não é produção).
+# Sobe o sistema já com a loja de exemplo, estoque, vendas e notas, e a SEFAZ simulada.
+#
+#   docker compose -f docker-compose.teste.yml up -d --build      -> liga (a 1ª vez demora uns minutos)
+#   docker compose -f docker-compose.teste.yml exec app php artisan db:seed --force   -> dados de exemplo (só na 1ª vez)
+#   abra http://localhost:8000   (admin@mdiniz.test / senha123)
+#   docker compose -f docker-compose.teste.yml down               -> desliga (os dados ficam)
+#   docker compose -f docker-compose.teste.yml down -v            -> desliga e apaga os dados
+name: alinhavo-teste
+
+x-ambiente: &ambiente
+  APP_NAME: Alinhavo
+  APP_ENV: local
+  APP_DEBUG: "true"
+  # Chave fixa SÓ para este ambiente de teste. Em produção, gere outra (docs/IMPLANTACAO.md).
+  APP_KEY: base64:QWxpbmhhdm9UZXN0ZUxvY2FsTmFvVXNhckVtUHJvZCE=
+  APP_URL: http://localhost:8000
+  APP_TIMEZONE: America/Sao_Paulo
+  APP_LOCALE: pt_BR
+  APP_FALLBACK_LOCALE: pt_BR
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: alinhavo
+  DB_USERNAME: alinhavo
+  DB_PASSWORD: alinhavo
+  SESSION_DRIVER: redis
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: sync
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: redis
+  MAIL_MAILER: log
+  LOG_CHANNEL: stderr
+  ALINHAVO_SEFAZ: simulada
+
+services:
+  app:
+    build: .
+    image: alinhavo:teste
+    environment:
+      <<: *ambiente
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_STORAGE_LINK: "false"
+      SSL_MODE: "off"
+      NGINX_LISTEN_IP_PROTOCOL: "ipv4"
+    ports:
+      - "8000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  agendador:
+    image: alinhavo:teste
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    environment:
+      <<: *ambiente
+      AUTORUN_ENABLED: "false"
+    healthcheck:
+      disable: true
+    depends_on:
+      - app
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: alinhavo
+      POSTGRES_USER: alinhavo
+      POSTGRES_PASSWORD: alinhavo
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alinhavo -d alinhavo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+
+volumes:
+  banco:

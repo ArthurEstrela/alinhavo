@@ -158,6 +158,11 @@
         @apply border-border;
     }
 
+    html {
+        /* Só tema claro: campos, datas e listas do navegador ficam claros mesmo com o Windows no modo escuro. */
+        color-scheme: light;
+    }
+
     body {
         @apply bg-background text-foreground;
     }
