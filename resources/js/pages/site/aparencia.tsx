@@ -1,4 +1,5 @@
 import { Campo, classeCampo } from '@/components/campo';
+import { EscolherArquivo } from '@/components/escolher-arquivo';
 import { AvisoSucesso, Cabecalho } from '@/components/pagina';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -197,13 +198,13 @@ function NovoBanner() {
             className="grid gap-3 rounded-lg border border-dashed p-4 sm:grid-cols-2"
         >
             <div className="sm:col-span-2">
-                <input
+                <EscolherArquivo
                     ref={entrada}
-                    type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-label="Imagem do banner"
-                    onChange={(e) => setData('imagem', e.target.files?.[0] ?? null)}
-                    className="text-sm"
+                    rotulo="Escolher imagem"
+                    arquivo={data.imagem}
+                    onEscolher={(f) => setData('imagem', f)}
                 />
                 <p className="text-muted-foreground mt-1 text-xs">
                     Imagem deitada, de preferência 2100 × 800 pixels. No celular ela aparece cortada em pé: deixe o principal no centro.

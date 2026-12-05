@@ -1,4 +1,5 @@
 import { Campo, classeCampo } from '@/components/campo';
+import { EscolherArquivo } from '@/components/escolher-arquivo';
 import { AvisoSucesso, Cabecalho } from '@/components/pagina';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -144,13 +145,12 @@ export default function Certificado({
                         erro={envio.errors.arquivo}
                         ajuda="É o arquivo que a certificadora entregou na compra do e-CNPJ A1."
                     >
-                        <Input
+                        <EscolherArquivo
                             key={versaoArquivo}
                             id="arquivo"
-                            type="file"
                             accept=".pfx,.p12"
-                            className={`${classeCampo} pt-2.5`}
-                            onChange={(e) => envio.setData('arquivo', e.target.files?.[0] ?? null)}
+                            arquivo={envio.data.arquivo}
+                            onEscolher={(f) => envio.setData('arquivo', f)}
                             required
                         />
                     </Campo>

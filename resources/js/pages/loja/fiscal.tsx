@@ -1,4 +1,5 @@
 import { Campo, classeCampo } from '@/components/campo';
+import { EscolherArquivo } from '@/components/escolher-arquivo';
 import { AvisoSucesso, Cabecalho } from '@/components/pagina';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,13 +71,14 @@ function TabelaIbpt({ ibpt, uf }: { ibpt: Ibpt | null; uf: string | null }) {
             )}
 
             <form onSubmit={enviar} className="flex flex-wrap items-center gap-3">
-                <Input
-                    type="file"
-                    accept=".csv,text/csv"
-                    className="max-w-sm bg-white"
-                    onChange={(e) => setData('arquivo', e.target.files?.[0] ?? null)}
-                    aria-label="Arquivo da tabela do IBPT"
-                />
+                <div className="w-full max-w-sm">
+                    <EscolherArquivo
+                        accept=".csv,text/csv"
+                        arquivo={data.arquivo}
+                        onEscolher={(f) => setData('arquivo', f)}
+                        aria-label="Arquivo da tabela do IBPT"
+                    />
+                </div>
                 <Button type="submit" variant="outline" disabled={processing || !data.arquivo}>
                     {processing && <LoaderCircle className="animate-spin" />} {ibpt ? 'Trocar a tabela' : 'Enviar a tabela'}
                 </Button>
