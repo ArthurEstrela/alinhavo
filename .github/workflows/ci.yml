@@ -1,0 +1,105 @@
+# Testes e padrão de código a cada push e pull request.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Padrão de código
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: soap, intl, bcmath, gd, zip
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependências
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts
+          npm ci
+
+      - name: Pint (PHP)
+        run: vendor/bin/pint --test
+
+      - name: Prettier
+        run: npx prettier --check resources/js
+
+      - name: ESLint
+        run: npx eslint resources/js --quiet
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+  testes:
+    name: Testes (${{ matrix.banco }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        banco: [sqlite, pgsql]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: alinhavo_teste
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: soap, intl, bcmath, gd, zip, pdo_pgsql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependências
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci
+
+      # Algumas telas são conferidas pelo manifesto do Vite.
+      - name: Compilar o front
+        run: npm run build
+
+      - name: Preparar o .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Testes
+        env:
+          DB_CONNECTION: ${{ matrix.banco }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: ${{ matrix.banco == 'pgsql' && 'alinhavo_teste' || ':memory:' }}
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+        run: php artisan test
