@@ -286,3 +286,19 @@
 .texto-legal th {
     background: var(--muted);
 }
+
+/* Barras de rolagem no tom do sistema: finas e discretas. */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #cbc3b4 transparent;
+}
+
+/* Menu lateral (grafite): a barra só aparece ao passar o mouse. */
+[data-sidebar='content'] {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s;
+}
+[data-sidebar='content']:hover {
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}

@@ -99,17 +99,21 @@ export default function Relatorios({ filtros, resumo, porDia, porForma, porVende
                 {porDia.length > 1 && (
                     <Secao titulo="Vendido por dia">
                         <div className="bg-card rounded-xl border p-5">
-                            <GraficoBarras
-                                titulo="Vendido por dia no período"
-                                pontos={porDia.map((d) => {
-                                    const data = new Date(`${d.data}T12:00:00`);
-                                    return {
-                                        rotulo: formatarData(d.data).slice(0, 5),
-                                        detalhe: `${diaSemana.format(data)} ${formatarData(d.data)} · ${d.vendas} ${d.vendas === 1 ? 'venda' : 'vendas'}`,
-                                        valor: d.total,
-                                    };
-                                })}
-                            />
+                            {porDia.every((d) => d.total === 0) ? (
+                                <p className="text-muted-foreground py-6 text-center text-sm">Sem vendas no período.</p>
+                            ) : (
+                                <GraficoBarras
+                                    titulo="Vendido por dia no período"
+                                    pontos={porDia.map((d) => {
+                                        const data = new Date(`${d.data}T12:00:00`);
+                                        return {
+                                            rotulo: formatarData(d.data).slice(0, 5),
+                                            detalhe: `${diaSemana.format(data)} ${formatarData(d.data)} · ${d.vendas} ${d.vendas === 1 ? 'venda' : 'vendas'}`,
+                                            valor: d.total,
+                                        };
+                                    })}
+                                />
+                            )}
                             <details className="mt-3 text-sm">
                                 <summary className="text-dourado-texto cursor-pointer font-semibold">Ver em tabela</summary>
                                 <table className="mt-2 w-full max-w-md text-sm">

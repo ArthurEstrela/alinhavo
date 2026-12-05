@@ -72,7 +72,7 @@ export function CampoBusca({
     }, [texto]);
 
     return (
-        <div className="bg-card flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3">
+        <div className="bg-card flex h-11 max-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3">
             <Search className="text-muted-foreground size-4 shrink-0" />
             <Input
                 type="search"
