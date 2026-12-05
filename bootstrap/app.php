@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -31,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: DefinirLojaAtual::class,
         );
+
+        // Quem não entrou vai para a tela de entrada certa (loja ou plataforma).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('plataforma*') ? route('plataforma.entrar') : route('login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('plataforma*') ? route('plataforma.lojas.index') : route('inicio'));
 
         $middleware->alias([
             'perfil' => ExigirPerfil::class,

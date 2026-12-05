@@ -10,6 +10,7 @@ use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Fornecedor;
 use App\Models\Loja;
+use App\Models\Operador;
 use App\Models\Produto;
 use App\Models\User;
 use App\Models\Variacao;
@@ -28,6 +29,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Acesso ao painel da plataforma (/plataforma). Só para desenvolvimento.
+        Operador::create(['nome' => 'Operador de teste', 'email' => 'plataforma@alinhavo.test', 'password' => 'senha123']);
+
         $mdiniz = Loja::create([
             'nome' => 'M Diniz Multimarcas',
             'slug' => 'm-diniz-multimarcas',

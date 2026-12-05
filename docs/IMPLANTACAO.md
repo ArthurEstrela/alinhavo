@@ -47,13 +47,17 @@ docker compose -f docker-compose.producao.yml ps      # tudo "Up"; o app fica "h
 
 As migrations rodam sozinhas quando o app sobe. O Caddy pede o certificado HTTPS na primeira visita ao domínio (leva alguns segundos).
 
-## 3. Cadastrar uma loja
+## 3. Criar seu acesso ao painel e cadastrar lojas
+
+Uma vez só, crie o seu acesso de operador da plataforma (senha com pelo menos 12 caracteres):
 
 ```bash
-docker compose -f docker-compose.producao.yml exec app php artisan alinhavo:criar-loja
+docker compose -f docker-compose.producao.yml exec app php artisan alinhavo:criar-operador
 ```
 
-O comando pergunta nome, CNPJ, plano e o primeiro administrador. Depois disso o resto é pela tela.
+Depois entre em `https://SEU-DOMINIO/plataforma`. Lá você cadastra cada loja com o primeiro administrador, acompanha o uso, suspende e reativa.
+
+Pelo terminal também dá (`php artisan alinhavo:criar-loja`). Depois do cadastro, o resto a própria loja faz pela tela.
 
 ## 4. Checklist de implantação na loja
 

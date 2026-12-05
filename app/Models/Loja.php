@@ -26,6 +26,8 @@ class Loja extends Model
         'slug',
         'plano',
         'ativa',
+        'suspensa_em',
+        'motivo_suspensao',
         'margem_padrao',
         'estoque_minimo_padrao',
         'uf',
@@ -44,6 +46,7 @@ class Loja extends Model
         return [
             'plano' => Plano::class,
             'ativa' => 'boolean',
+            'suspensa_em' => 'datetime',
             'margem_padrao' => 'decimal:2',
             'estoque_minimo_padrao' => 'integer',
             'ambiente_sefaz' => 'integer',
@@ -56,6 +59,11 @@ class Loja extends Model
             'nfce_csc' => 'encrypted',
             'nfce_prazo_cancelamento' => 'integer',
         ];
+    }
+
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(EventoPlataforma::class)->latest('id');
     }
 
     public function usuarios(): HasMany

@@ -18,20 +18,26 @@ class DefinirLojaAtual
 
     public function handle(Request $request, Closure $next): Response
     {
-        $usuario = $request->user();
+        $usuario = $request->user('web');
 
         if ($usuario === null) {
             return $next($request);
         }
 
-        if (! $usuario->podeEntrar()) {
+        $bloqueio = $usuario->motivoBloqueio();
+
+        if ($bloqueio !== null) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors([
-                'email' => 'Seu acesso está inativo. Fale com o administrador da loja.',
-            ]);
+            return redirect()->route('login')->withErrors(['email' => $bloqueio]);
+        }
+
+        // Para o painel da plataforma saber quais lojas estão usando o sistema.
+        $ultimo = array_key_exists('ultimo_acesso_em', $usuario->getAttributes()) ? $usuario->ultimo_acesso_em : null;
+        if ($ultimo === null || $ultimo->lt(now()->subMinutes(30))) {
+            $usuario->forceFill(['ultimo_acesso_em' => now()])->saveQuietly();
         }
 
         $this->lojaAtual->definir($usuario->loja_id);

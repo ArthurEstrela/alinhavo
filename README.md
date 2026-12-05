@@ -61,6 +61,7 @@ Abra http://localhost:8000.
 | admin@mdiniz.test | M Diniz Multimarcas | Administrador |
 | juliana@mdiniz.test | M Diniz Multimarcas | Vendedor |
 | admin@exemplo.test | Loja Exemplo | Administrador |
+| plataforma@alinhavo.test | Painel da plataforma, em http://localhost:8000/plataforma | Operador |
 
 Entre com as duas lojas para ver que uma não enxerga os dados da outra. A M Diniz já vem com categorias, fornecedores, clientes, 9 produtos com estoque e uma nota importada esperando conferência.
 
@@ -144,6 +145,13 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Responsável técnico (grupo infRespTec): `ALINHAVO_RESP_TEC_CNPJ`, `_CONTATO`, `_EMAIL`, `_FONE` no `.env`. Algumas UFs exigem; preencha com os dados da empresa que desenvolve o sistema.
 - Falta: testar com o certificado real em homologação; a mensagem de tributos aproximados da Lei 12.741 ainda não sai no DANFCE.
 
+**Painel da plataforma** (`/plataforma`, `App\Plataforma`).
+- Quem entra é o **operador** (tabela `operadores`, guard `plataforma`), separado dos usuários das lojas. Operador só se cria pelo terminal: `php artisan alinhavo:criar-operador`.
+- Lista todas as lojas (busca por nome, CNPJ ou e-mail de usuário; vendas dos últimos 30 dias; último acesso), cadastra loja com o primeiro administrador (`NovaLoja`, o mesmo do comando `alinhavo:criar-loja`; opção de já criar as categorias de moda com grades), suspende com motivo e reativa (`SituacaoLoja`), troca a senha de um usuário da loja.
+- Loja suspensa: ninguém dela entra e quem estiver logado sai na próxima tela, com a mensagem "O acesso desta loja está suspenso". Nada é apagado.
+- Tudo fica registrado em `eventos_plataforma` (o histórico na tela da loja).
+- Middlewares da loja usam sempre `$request->user('web')`: nas rotas da plataforma o guard padrão vira `plataforma`.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -171,6 +179,6 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S6 | Caixa (PDV), comprovante, vendas e cancelamento | **Feita** |
 | S7 | Relatórios, painel do dia, histórico do cliente, carga por planilha, produção em Docker | **Feita** (falta a VPS e a implantação na loja) |
 | 1.5a | NFC-e: emissão no caixa, contingência, cancelamento, DANFCE, configuração fiscal | **Feita** (falta testar com certificado real em homologação) |
-| 1.5b | Cadastro de lojas pelo painel da plataforma | Próxima |
-| 1.5c | Cobrança recorrente, termos de uso, LGPD | A fazer |
+| 1.5b | Painel da plataforma: cadastro, suspensão e reativação de lojas | **Feita** |
+| 1.5c | Cobrança recorrente, termos de uso, LGPD | Próxima |
 | 1.5d | Página de vendas do Alinhavo | A fazer |

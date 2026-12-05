@@ -41,6 +41,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'perfil' => Perfil::class,
+            'ultimo_acesso_em' => 'datetime',
             'ativo' => 'boolean',
         ];
     }
@@ -57,8 +58,22 @@ class User extends Authenticatable
 
     public function podeEntrar(): bool
     {
+        return $this->motivoBloqueio() === null;
+    }
+
+    /** Por que a pessoa não pode entrar agora (ou null se pode). */
+    public function motivoBloqueio(): ?string
+    {
         $this->loadMissing('loja');
 
-        return $this->ativo && (bool) $this->loja?->ativa;
+        if (! $this->ativo) {
+            return 'Seu acesso está inativo. Fale com o administrador da loja.';
+        }
+
+        if (! $this->loja?->ativa) {
+            return 'O acesso desta loja está suspenso. Fale com o suporte do Alinhavo.';
+        }
+
+        return null;
     }
 }

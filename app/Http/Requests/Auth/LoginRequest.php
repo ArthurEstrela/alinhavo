@@ -43,14 +43,14 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $inativo = false;
+        $bloqueio = null;
 
         $entrou = Auth::attemptWhen(
             $this->only('email', 'password'),
-            function (User $usuario) use (&$inativo) {
-                $inativo = ! $usuario->podeEntrar();
+            function (User $usuario) use (&$bloqueio) {
+                $bloqueio = $usuario->motivoBloqueio();
 
-                return ! $inativo;
+                return $bloqueio === null;
             },
             $this->boolean('remember'),
         );
@@ -59,9 +59,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => $inativo
-                    ? 'Seu acesso está inativo. Fale com o administrador da loja.'
-                    : __('auth.failed'),
+                'email' => $bloqueio ?? __('auth.failed'),
             ]);
         }
 

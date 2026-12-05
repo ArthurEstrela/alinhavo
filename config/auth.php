@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Operador;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Painel da plataforma (/plataforma): cadastro e suspensão de lojas.
+        'plataforma' => [
+            'driver' => 'session',
+            'provider' => 'operadores',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'operadores' => [
+            'driver' => 'eloquent',
+            'model' => Operador::class,
         ],
 
         // 'users' => [

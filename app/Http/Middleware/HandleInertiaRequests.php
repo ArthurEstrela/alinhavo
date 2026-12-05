@@ -21,7 +21,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $usuario = $request->user();
+        $usuario = $request->user('web');
         $usuario?->loadMissing('loja');
 
         return [
@@ -43,6 +43,9 @@ class HandleInertiaRequests extends Middleware
                     'nome' => $usuario->loja->nome,
                 ] : null,
             ],
+            'operador' => fn () => $request->is('plataforma*') && ($o = $request->user('plataforma'))
+                ? ['nome' => $o->nome, 'email' => $o->email]
+                : null,
             'flash' => [
                 'sucesso' => fn () => $request->session()->get('sucesso'),
                 'clienteCriado' => fn () => $request->session()->get('clienteCriado'),
