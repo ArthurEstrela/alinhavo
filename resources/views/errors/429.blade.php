@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('codigo', '429')
+@section('titulo', 'Muitas tentativas')
+@section('texto', 'Espere um minuto e tente de novo.')
+@section('voltar', '1')

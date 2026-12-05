@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('codigo', '419')
+@section('titulo', 'A página expirou')
+@section('texto', 'Ficou muito tempo parada. Volte, recarregue a página e tente de novo.')
+@section('voltar', '1')
