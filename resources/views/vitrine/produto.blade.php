@@ -98,14 +98,19 @@
                     <span x-text="ultimas === 1 ? 'Última peça!' : 'Últimas ' + ultimas + ' peças!'"></span>
                 </p>
 
-                @php
-                    $whats = $site['whatsapp'] ? preg_replace('/\D/', '', $site['whatsapp']) : null;
-                    if ($whats && strlen($whats) <= 11) { $whats = '55'.$whats; }
-                @endphp
-                @if ($whats)
-                    <a :href="'https://wa.me/' + @js($whats) + '?text=' + encodeURIComponent(@js('Olá! Tenho interesse em: '.$produto->nome) + (cor ? ' · ' + cor : '') + (tamanho ? ' · ' + tamanho : '') + ' ' + @js(url()->current()))"
-                       target="_blank" rel="noopener"
-                       class="bg-primaria text-sobre-primaria flex h-12 items-center justify-center rounded-md font-semibold">Comprar pelo WhatsApp</a>
+                @if ($errors->has('sacola'))
+                    <p class="text-sm font-semibold text-[#b4532a]">{{ $errors->first('sacola') }}</p>
+                @endif
+                @if ($variacoes->sum('disponivel') > 0)
+                    <form method="post" action="{{ route('vitrine.sacola.adicionar') }}" class="flex flex-col gap-2">
+                        @csrf
+                        <input type="hidden" name="variacao_id" :value="escolhida ? escolhida.id : ''">
+                        <button :disabled="!pronta" class="bg-primaria text-sobre-primaria h-12 rounded-md font-semibold transition disabled:opacity-50">
+                            <span x-text="pronta ? 'Adicionar à sacola' : (@js(count($cores) > 0) && !cor ? 'Escolha a ' + @js(mb_strtolower($rotuloCor)) : 'Escolha o ' + @js(mb_strtolower($rotuloTamanho)))">Adicionar à sacola</span>
+                        </button>
+                    </form>
+                @else
+                    <p class="border-borda rounded-md border py-3 text-center font-semibold">Esgotado</p>
                 @endif
 
                 @if ($produto->descricao)

@@ -152,6 +152,7 @@ class ProdutoController extends Controller
                 'precoVenda' => (string) $produto->preco_venda,
                 'exibirNoSite' => $produto->exibir_no_site,
                 'destaque' => $produto->destaque,
+                'pesoGramas' => $produto->peso_gramas,
                 'fotos' => $produto->fotos()->get()->map->paraTela(),
                 'cores' => $produto->variacoes()->reorder()->where('ativa', true)->whereNotNull('valor2')->distinct()->orderBy('valor2')->pluck('valor2'),
                 'urlSite' => $loja->site_ativo ? $loja->urlSite().'/p/'.$produto->slug : null,

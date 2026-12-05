@@ -31,6 +31,7 @@ interface ProdutoEdicao {
     precoVenda: string;
     exibirNoSite: boolean;
     destaque: boolean;
+    pesoGramas: number | null;
     fotos: FotoTela[];
     cores: string[];
     urlSite: string | null;
@@ -115,6 +116,7 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
         preco_venda: paraCampo(produto?.precoVenda),
         exibir_no_site: produto?.exibirNoSite ?? true,
         destaque: produto?.destaque ?? false,
+        peso_gramas: produto?.pesoGramas ? String(produto.pesoGramas) : '',
         estoque_minimo: produto?.estoqueMinimo != null ? String(produto.estoqueMinimo) : '',
     });
     const { data, setData, processing, errors } = form;
@@ -456,6 +458,24 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
                                     <b>Destaque</b> <span className="text-muted-foreground">(aparece primeiro na página inicial do site)</span>
                                 </span>
                             </label>
+                        )}
+                        {data.exibir_no_site && (
+                            <div className="bg-card -mt-3 flex flex-wrap items-center gap-3 rounded-xl border p-4 text-sm">
+                                <label htmlFor="peso_gramas" className="font-semibold">
+                                    Peso para o frete (g)
+                                </label>
+                                <Input
+                                    id="peso_gramas"
+                                    type="number"
+                                    min={1}
+                                    className="h-10 w-28 bg-white"
+                                    value={data.peso_gramas}
+                                    placeholder="padrão"
+                                    onChange={(e) => setData('peso_gramas', e.target.value)}
+                                />
+                                <span className="text-muted-foreground">Em branco usa o peso padrão da loja (Site › Pagamento e entrega).</span>
+                                {errors.peso_gramas && <p className="text-destructive w-full text-sm">{errors.peso_gramas}</p>}
+                            </div>
                         )}
 
                         <div className="flex gap-3">

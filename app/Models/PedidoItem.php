@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class PedidoItem extends Model
+{
+    protected $table = 'pedido_itens';
+
+    protected $fillable = ['variacao_id', 'descricao', 'quantidade', 'preco_unitario', 'custo_unitario', 'total'];
+
+    protected function casts(): array
+    {
+        return ['quantidade' => 'integer', 'preco_unitario' => 'decimal:2', 'custo_unitario' => 'decimal:2', 'total' => 'decimal:2'];
+    }
+
+    public function variacao(): BelongsTo
+    {
+        return $this->belongsTo(Variacao::class);
+    }
+}

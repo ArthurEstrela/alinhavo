@@ -77,7 +77,7 @@ class ClienteController extends Controller
                     'canal' => $v->canal === 'site' ? 'Site' : 'Loja',
                     'pecas' => (int) $v->pecas,
                     'total' => (float) $v->total,
-                    'vendedor' => $v->vendedor->name,
+                    'vendedor' => $v->vendedor?->name ?? 'Site',
                     'cancelada' => $v->cancelada(),
                 ]),
             ],

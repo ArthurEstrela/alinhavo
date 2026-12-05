@@ -177,6 +177,16 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Fotos (`Imagens`): WebP em 400, 800 e 1600 px no disco `ALINHAVO_DISCO_IMAGENS` (padrão `public`, endereço relativo `/storage/...`, que funciona em qualquer domínio). Cada foto pode ser ligada a uma cor.
 - Site desligado só abre com o link de pré-visualização (assinado, vale 2 horas, `noindex`). Só o plano Loja física + site liga o site.
 
+**Site da loja – sacola e checkout** (S9, `App\Site`).
+- `Sacola` (sessão do visitante, por loja): confere o disponível (estoque − segurança) ao adicionar, na sacola e de novo ao fechar.
+- Checkout numa página (Alpine): dados com CPF, CEP com ViaCEP, opções de entrega (`OpcoesDeEntrega`: Melhor Envio + frete grátis acima de X na opção mais barata + retirar na loja), Pix ou cartão (Card Payment Brick do Mercado Pago).
+- `FecharPedido`: trava as variações, confere o estoque, **reserva as peças tirando do estoque na hora** (movimentação "Venda no site"), liga ao cliente da loja física pelo CPF (só completa e-mail/telefone que faltavam), cobra no Mercado Pago com o token **da loja**. Valor e frete sempre calculados no servidor (o frete vem da cotação guardada 20 min). Falha ou recusa: o pedido cai e as peças voltam.
+- `SituacaoPedido`: pago vira **venda do canal "site"** (sem vendedor, sem mexer de novo no estoque); recusado/cancelado devolve as peças; Pix vencido (`alinhavo:expirar-pedidos`, a cada minuto) consulta o Mercado Pago antes de devolver. Cartão em análise segura a reserva por 3 dias.
+- Aviso do Mercado Pago em `/webhooks/mercadopago/{loja}`: o aviso só traz o id; a situação vem da consulta com o token da loja e o pedido precisa ser daquela loja.
+- `ALINHAVO_SITE_INTEGRACOES=simulada`: Pix, cartão (final 0002 recusa) e frete de mentira, com "Simular pagamento" na página do pedido. Usado no Docker de teste.
+- Credenciais de cada loja em **Site › Pagamento e entrega** (Access Token e token do Melhor Envio criptografados com a APP_KEY), com "Testar as contas".
+- Venda do site não cancela pela tela de vendas: o cancelamento é pelo pedido (S10).
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -208,6 +218,6 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | 1.5c | Cobrança recorrente, termos de uso, LGPD | **Feita** (falta revisar os textos com advogado e testar o Asaas no sandbox) |
 | 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | **Feita** |
 | S8 | Site: vitrine, fotos, identidade visual (cores, fontes, logo, banners) | **Feita** |
-| S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | Próxima |
-| S10 | Site: pedidos, e-mails e área do cliente | A fazer |
+| S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | **Feita** (falta testar com as contas reais da loja) |
+| S10 | Site: pedidos, e-mails e área do cliente | Próxima |
 | S11 | Site: domínio próprio, SEO e entrega | A fazer |

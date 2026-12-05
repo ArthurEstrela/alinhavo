@@ -18,6 +18,7 @@ export interface VendaDetalhe {
     id: number;
     numero: string;
     quando: string;
+    canal?: string;
     cliente: { id: number; nome: string; cpf: string } | null;
     vendedor: string;
     operador: string;

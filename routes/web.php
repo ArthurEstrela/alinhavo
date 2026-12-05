@@ -26,6 +26,7 @@ use App\Http\Controllers\TermosController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VendaController;
 use App\Http\Controllers\WebhookAsaasController;
+use App\Http\Controllers\WebhookMercadoPagoController;
 use Illuminate\Support\Facades\Route;
 
 // Página de vendas (visitante) ou o sistema (quem já entrou).
@@ -38,6 +39,7 @@ Route::middleware('guest')->group(function () {
 Route::get('termos', [TermosController::class, 'show'])->name('termos');
 Route::get('privacidade', [TermosController::class, 'show'])->name('privacidade');
 
+Route::post('webhooks/mercadopago/{loja}', WebhookMercadoPagoController::class)->middleware('throttle:240,1')->name('webhooks.mercadopago');
 Route::post('webhooks/asaas', WebhookAsaasController::class)->middleware('throttle:120,1')->name('webhooks.asaas');
 
 Route::middleware(['auth'])->group(function () {
@@ -92,6 +94,9 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         // Fase 2: site da loja.
         Route::get('site', [ConfiguracaoSiteController::class, 'edit'])->name('site.edit');
         Route::put('site', [ConfiguracaoSiteController::class, 'update'])->name('site.update');
+        Route::get('site/pagamento', [ConfiguracaoSiteController::class, 'pagamento'])->name('site.pagamento');
+        Route::put('site/pagamento', [ConfiguracaoSiteController::class, 'salvarPagamento'])->name('site.pagamento.update');
+        Route::post('site/pagamento/testar', [ConfiguracaoSiteController::class, 'testarContas'])->middleware('throttle:10,1')->name('site.pagamento.testar');
         Route::get('site/aparencia', [ConfiguracaoSiteController::class, 'aparencia'])->name('site.aparencia');
         Route::put('site/aparencia', [ConfiguracaoSiteController::class, 'salvarAparencia'])->name('site.aparencia.update');
         Route::post('site/logo', [ConfiguracaoSiteController::class, 'logo'])->name('site.logo');

@@ -36,6 +36,11 @@ class Loja extends Model
         'dominio_proprio',
         'estoque_seguranca',
         'reserva_pix_minutos',
+        'mp_access_token',
+        'mp_public_key',
+        'me_token',
+        'me_sandbox',
+        'frete_config',
         'margem_padrao',
         'estoque_minimo_padrao',
         'uf',
@@ -47,7 +52,7 @@ class Loja extends Model
         'nfce_csc', 'nfce_csosn', 'nfce_cst_pis_cofins', 'nfce_tipo_pix', 'nfce_prazo_cancelamento',
     ];
 
-    protected $hidden = ['nfce_csc'];
+    protected $hidden = ['nfce_csc', 'mp_access_token', 'me_token'];
 
     protected function casts(): array
     {
@@ -57,6 +62,10 @@ class Loja extends Model
             'suspensa_em' => 'datetime',
             'site_ativo' => 'boolean',
             'site_config' => 'array',
+            'mp_access_token' => 'encrypted',
+            'me_token' => 'encrypted',
+            'me_sandbox' => 'boolean',
+            'frete_config' => 'array',
             'margem_padrao' => 'decimal:2',
             'estoque_minimo_padrao' => 'integer',
             'ambiente_sefaz' => 'integer',

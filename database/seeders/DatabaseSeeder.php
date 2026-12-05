@@ -70,6 +70,7 @@ class DatabaseSeeder extends Seeder
                 'whatsapp' => '64992338871',
                 'instagram' => 'mdinizmultimarcas',
             ],
+            'frete_config' => ['cep_origem' => '75280000', 'retirada' => true, 'retirada_texto' => 'Rua Coronel Pedro Inácio, 120, Centro · seg. a sáb., 9h às 18h', 'gratis_acima' => 399],
         ]);
 
         $admin = User::create([

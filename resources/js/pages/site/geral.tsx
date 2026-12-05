@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { mascaraTelefone } from '@/lib/formato';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Copy, ExternalLink, LoaderCircle, Palette } from 'lucide-react';
+import { Copy, CreditCard, ExternalLink, LoaderCircle, Palette } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
 interface Site {
@@ -53,6 +53,11 @@ export default function SiteGeral({ site, semFotos }: { site: Site; semFotos: nu
                     <Button asChild variant="outline">
                         <Link href={route('site.aparencia')}>
                             <Palette /> Aparência
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href={route('site.pagamento')}>
+                            <CreditCard /> Pagamento e entrega
                         </Link>
                     </Button>
                     <Button asChild variant="outline">

@@ -8,6 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ isset($tituloPagina) ? $tituloPagina.' · '.$loja->nome : $loja->nome }}</title>
     <meta name="description" content="{{ $descricaoPagina ?? ($site['sobre'] ? \Illuminate\Support\Str::limit(strip_tags($site['sobre']), 155) : 'Loja online da '.$loja->nome) }}">
     <link rel="canonical" href="{{ url()->current() }}">
@@ -64,7 +65,12 @@
                 <button @click="busca = !busca" class="p-2 lg:hidden" aria-label="Buscar">
                     <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </button>
-                @yield('icones-topo')
+                <a href="{{ route('vitrine.sacola') }}" class="relative p-2" aria-label="Sacola{{ $qtdSacola ? ', '.$qtdSacola.' itens' : '' }}">
+                    <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                    @if ($qtdSacola)
+                        <span class="bg-primaria text-sobre-primaria absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[11px] font-bold">{{ $qtdSacola }}</span>
+                    @endif
+                </a>
             </div>
         </div>
         <form x-show="busca" x-cloak action="{{ route('vitrine.busca') }}" class="border-borda border-t px-4 py-3 lg:hidden">

@@ -57,6 +57,7 @@ class ProdutoRequest extends FormRequest
             'preco_venda' => ['required', 'numeric', 'min:0.01', 'max:99999999'],
             'exibir_no_site' => ['boolean'],
             'destaque' => ['boolean'],
+            'peso_gramas' => ['nullable', 'integer', 'min:1', 'max:30000'],
             'estoque_minimo' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'variacoes' => ['required', 'array', 'min:1', 'max:200'],
             'variacoes.*.id' => ['nullable', 'integer'],

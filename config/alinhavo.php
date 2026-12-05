@@ -74,5 +74,8 @@ return [
     'site' => [
         'dominio' => env('ALINHAVO_DOMINIO_SITES', 'localhost'),
         'disco_imagens' => env('ALINHAVO_DISCO_IMAGENS', 'public'),
+        // "real": Mercado Pago e Melhor Envio de verdade, com as contas de cada loja.
+        // "simulada": Pix, cartão e frete de mentira, para testar sem contas.
+        'integracoes' => env('ALINHAVO_SITE_INTEGRACOES', 'real'),
     ],
 ];

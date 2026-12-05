@@ -11,3 +11,6 @@ Schedule::command('alinhavo:transmitir-nfce')->everyFiveMinutes()->withoutOverla
 
 // Mensalidade das lojas (RF65): faturas, avisos e suspensão por atraso. Uma vez por dia, de manhã.
 Schedule::command('alinhavo:cobrancas')->dailyAt('07:10')->timezone('America/Sao_Paulo')->withoutOverlapping();
+
+// Pedidos do site com Pix vencido: as peças voltam ao estoque (RF59).
+Schedule::command('alinhavo:expirar-pedidos')->everyMinute()->withoutOverlapping();

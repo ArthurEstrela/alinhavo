@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Models\Loja;
 use App\Models\Produto;
+use App\Site\Frete\ConfigFrete;
+use App\Site\Frete\MelhorEnvio;
 use App\Site\Imagens;
 use App\Site\Previa;
 use App\Site\Tema;
 use App\Support\LojaAtual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -80,6 +84,93 @@ class ConfiguracaoSiteController extends Controller
         ]);
 
         return back()->with('sucesso', $loja->site_ativo ? 'Site salvo e no ar.' : 'Configuração salva. O site está desligado.');
+    }
+
+    public function pagamento(LojaAtual $lojaAtual): Response
+    {
+        $loja = $this->loja($lojaAtual);
+
+        return Inertia::render('site/pagamento', [
+            'config' => [
+                'mpPublicKey' => $loja->mp_public_key,
+                'temMpToken' => filled($loja->mp_access_token),
+                'temMeToken' => filled($loja->me_token),
+                'meSandbox' => $loja->me_sandbox,
+                ...collect(ConfigFrete::de($loja))->mapWithKeys(fn ($v, $k) => [Str::camel($k) => $v])->all(),
+                'parcelasMaximas' => $loja->parcelas_maximas,
+                'webhook' => route('webhooks.mercadopago', $loja),
+            ],
+            'simulada' => config('alinhavo.site.integracoes') === 'simulada',
+        ]);
+    }
+
+    public function salvarPagamento(Request $request, LojaAtual $lojaAtual): RedirectResponse
+    {
+        $loja = $this->loja($lojaAtual);
+        $request->merge(['cep_origem' => preg_replace('/\D/', '', (string) $request->input('cep_origem')) ?: null]);
+        $dados = $request->validate([
+            'mp_access_token' => ['nullable', 'string', 'max:255', 'regex:/^(APP_USR|TEST)-[\w-]+$/'],
+            'mp_public_key' => ['nullable', 'string', 'max:255', 'regex:/^(APP_USR|TEST)-[\w-]+$/'],
+            'me_token' => ['nullable', 'string', 'max:2000'],
+            'me_sandbox' => ['boolean'],
+            'cep_origem' => ['nullable', 'digits:8'],
+            'peso_gramas' => ['required', 'integer', 'min:10', 'max:30000'],
+            'altura' => ['required', 'integer', 'min:1', 'max:100'],
+            'largura' => ['required', 'integer', 'min:8', 'max:100'],
+            'comprimento' => ['required', 'integer', 'min:13', 'max:100'],
+            'prazo_manuseio' => ['required', 'integer', 'min:0', 'max:15'],
+            'retirada' => ['boolean'],
+            'retirada_texto' => ['nullable', 'string', 'max:200'],
+            'gratis_acima' => ['nullable', 'numeric', 'min:0', 'max:99999'],
+        ], [
+            'mp_access_token.regex' => 'O Access Token começa com APP_USR-.',
+            'mp_public_key.regex' => 'A Public Key começa com APP_USR-.',
+            'largura.min' => 'Os Correios pedem pelo menos 8 cm de largura.',
+            'comprimento.min' => 'Os Correios pedem pelo menos 13 cm de comprimento.',
+        ]);
+
+        $loja->fill([
+            'mp_public_key' => $dados['mp_public_key'] ?? null,
+            'me_sandbox' => (bool) ($dados['me_sandbox'] ?? false),
+            'frete_config' => collect($dados)->only(array_keys(ConfigFrete::PADRAO))->all(),
+        ]);
+        // Tokens: em branco mantém o que está guardado.
+        if (filled($dados['mp_access_token'] ?? null)) {
+            $loja->mp_access_token = $dados['mp_access_token'];
+        }
+        if (filled($dados['me_token'] ?? null)) {
+            $loja->me_token = trim($dados['me_token']);
+        }
+        $loja->save();
+
+        return back()->with('sucesso', 'Pagamento e entrega salvos.');
+    }
+
+    /** Confere se as contas do Mercado Pago e do Melhor Envio respondem. */
+    public function testarContas(LojaAtual $lojaAtual): RedirectResponse
+    {
+        $loja = $this->loja($lojaAtual);
+        $resultado = [];
+
+        if ($loja->mp_access_token) {
+            $r = Http::withToken($loja->mp_access_token)->acceptJson()->timeout(10)->get('https://api.mercadopago.com/users/me');
+            $resultado[] = $r->successful() ? 'Mercado Pago: conectado ('.($r->json('nickname') ?? $r->json('email') ?? 'conta '.$r->json('id')).').' : 'Mercado Pago: o Access Token não funcionou.';
+        } else {
+            $resultado[] = 'Mercado Pago: falta o Access Token.';
+        }
+
+        if ($loja->me_token) {
+            try {
+                $r = MelhorEnvio::http($loja)->get('/me');
+                $resultado[] = $r->successful() ? 'Melhor Envio: conectado ('.trim(($r->json('firstname') ?? '').' '.($r->json('lastname') ?? '')).').' : 'Melhor Envio: o token não funcionou'.($r->status() === 401 ? ' (venceu ou está errado).' : '.');
+            } catch (\Throwable) {
+                $resultado[] = 'Melhor Envio: não respondeu.';
+            }
+        } else {
+            $resultado[] = 'Melhor Envio: falta o token.';
+        }
+
+        return back()->with('sucesso', implode(' ', $resultado));
     }
 
     public function aparencia(LojaAtual $lojaAtual): Response

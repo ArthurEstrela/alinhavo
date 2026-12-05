@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Loja;
 use App\Site\Previa;
+use App\Site\Sacola;
 use App\Site\Tema;
 use App\Support\LojaAtual;
 use Closure;
@@ -42,6 +43,7 @@ class ResolverLojaDaVitrine
             'tema' => Tema::variaveis($config),
             'urlFontes' => Tema::urlFontes($config),
             'previa' => ! $loja->site_ativo,
+            'qtdSacola' => (new Sacola($request->session(), $loja))->quantidadeTotal(),
         ]);
 
         return $next($request);

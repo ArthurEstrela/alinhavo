@@ -21,7 +21,7 @@ class Produto extends Model
 
     protected $fillable = [
         'codigo', 'categoria_id', 'fornecedor_id', 'nome', 'descricao', 'ncm',
-        'preco_custo', 'preco_venda', 'exibir_no_site', 'ativo', 'estoque_minimo', 'destaque', 'slug',
+        'preco_custo', 'preco_venda', 'exibir_no_site', 'ativo', 'estoque_minimo', 'destaque', 'slug', 'peso_gramas',
     ];
 
     protected function casts(): array

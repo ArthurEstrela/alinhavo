@@ -239,7 +239,7 @@ export default function VendaShow({ venda, concluida }: { venda: VendaDetalhe; c
                     </aside>
                 </div>
 
-                {auth.user.eAdministrador && !venda.cancelada && <Cancelar venda={venda} />}
+                {auth.user.eAdministrador && !venda.cancelada && venda.canal !== 'site' && <Cancelar venda={venda} />}
             </div>
         </AppLayout>
     );

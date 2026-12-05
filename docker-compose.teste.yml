@@ -32,6 +32,7 @@ x-ambiente: &ambiente
   MAIL_MAILER: log
   LOG_CHANNEL: stderr
   ALINHAVO_SEFAZ: simulada
+  ALINHAVO_SITE_INTEGRACOES: simulada
 
 services:
   app:

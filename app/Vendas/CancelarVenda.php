@@ -22,6 +22,9 @@ class CancelarVenda
         if ($venda->cancelada()) {
             throw new VendaInvalida('Esta venda já foi cancelada.');
         }
+        if ($venda->canal === 'site') {
+            throw new VendaInvalida('Venda do site: cancele pelo pedido, que devolve o pagamento e as peças.');
+        }
 
         // RF75: com NFC-e autorizada, primeiro cancela na SEFAZ (prazo de 30 minutos, em geral).
         if ($nota = $venda->nota()->first()) {
