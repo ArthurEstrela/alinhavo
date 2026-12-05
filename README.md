@@ -164,6 +164,11 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Ficha do cliente (administrador): **baixar cópia dos dados** (JSON com compras) e **excluir dados pessoais** (anonimiza: as vendas ficam, sem identificação; o CPF continua no XML da NFC-e por obrigação fiscal).
 - **Configurações › Exportar dados**: .zip com produtos, clientes, fornecedores, vendas e itens em CSV (Excel brasileiro) e os XML das NFC-e e das notas de entrada.
 
+**Página de vendas e cadastro** (`SiteController`).
+- `/` é a página de vendas para quem não entrou (preços vêm de `ALINHAVO_PRECO_*`); quem entrou vai para o Início.
+- `/cadastro`: a loja se cadastra sozinha (RF62) com teste grátis de `ALINHAVO_TESTE_DIAS`, aceita os termos ali mesmo e já entra. Já vem com as categorias de moda. Proteções: campo escondido contra robôs e limite de 10 tentativas por hora por IP. `ALINHAVO_CADASTRO_ABERTO=false` fecha o cadastro. Aviso de loja nova por e-mail em `ALINHAVO_AVISAR_CADASTRO`.
+- O Início mostra os **primeiros passos** para o administrador de loja nova (dados fiscais, certificado, produtos, vendedores, primeira venda) até tudo estar feito.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -193,4 +198,4 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | 1.5a | NFC-e: emissão no caixa, contingência, cancelamento, DANFCE, configuração fiscal | **Feita** (falta testar com certificado real em homologação) |
 | 1.5b | Painel da plataforma: cadastro, suspensão e reativação de lojas | **Feita** |
 | 1.5c | Cobrança recorrente, termos de uso, LGPD | **Feita** (falta revisar os textos com advogado e testar o Asaas no sandbox) |
-| 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | Próxima |
+| 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | **Feita** |

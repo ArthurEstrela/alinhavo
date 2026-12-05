@@ -56,4 +56,14 @@ return [
         'email' => env('ALINHAVO_EMPRESA_EMAIL'),
         'foro' => env('ALINHAVO_FORO'),
     ],
+
+    /*
+    | Página de vendas (/) e cadastro de loja com teste grátis (/cadastro).
+    | Desligue o cadastro para só você criar lojas pelo painel.
+    */
+    'vendas' => [
+        'cadastro_aberto' => (bool) env('ALINHAVO_CADASTRO_ABERTO', true),
+        'whatsapp' => env('ALINHAVO_WHATSAPP'), // só números, com DDI e DDD: 5564999999999
+        'avisar_email' => env('ALINHAVO_AVISAR_CADASTRO'), // e-mail que recebe aviso de loja nova
+    ],
 ];

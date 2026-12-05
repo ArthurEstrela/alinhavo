@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\ConsultaSefaz;
+use App\Models\Loja;
 use App\Models\NotaEntrada;
 use App\Models\Produto;
 use App\Models\Venda;
@@ -36,8 +37,30 @@ class InicioController extends Controller
                 'notasPendentes' => NotaEntrada::where('situacao', 'pendente')->count(),
                 'notasNaSefaz' => ConsultaSefaz::where('situacao', 'aguardando')->count(),
             ],
+            // Loja nova: o que falta para começar (some quando tudo estiver feito ou a loja já vender).
+            'primeirosPassos' => $usuario->eAdministrador() ? $this->primeirosPassos($loja) : null,
             // RF23: avisa o administrador antes de o certificado vencer.
             'certificado' => $request->user()->eAdministrador() ? $loja->certificado?->paraTela() : null,
         ]);
+    }
+
+    /**
+     * @return array<int, array{titulo: string, rota: string, feito: bool}>|null
+     */
+    private function primeirosPassos(Loja $loja): ?array
+    {
+        if (Venda::count() >= 20) {
+            return null;
+        }
+
+        $passos = [
+            ['titulo' => 'Preencha os dados da empresa e o endereço', 'rota' => 'fiscal.edit', 'feito' => filled($loja->razao_social) && filled($loja->codigo_municipio)],
+            ['titulo' => 'Envie o certificado digital (e-CNPJ A1)', 'rota' => 'certificado.edit', 'feito' => $loja->certificado()->exists()],
+            ['titulo' => 'Cadastre os produtos (pela nota, por planilha ou um a um)', 'rota' => 'importacao.create', 'feito' => Produto::exists()],
+            ['titulo' => 'Crie o acesso dos vendedores', 'rota' => 'usuarios.index', 'feito' => $loja->usuarios()->count() > 1],
+            ['titulo' => 'Faça a primeira venda no caixa', 'rota' => 'vendas.create', 'feito' => Venda::exists()],
+        ];
+
+        return collect($passos)->every('feito') ? null : $passos;
     }
 }

@@ -19,15 +19,19 @@ use App\Http\Controllers\NotaEntradaController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SefazController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TermosController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VendaController;
 use App\Http\Controllers\WebhookAsaasController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return auth()->check() ? redirect()->route('inicio') : redirect()->route('login');
-})->name('home');
+// Página de vendas (visitante) ou o sistema (quem já entrou).
+Route::get('/', [SiteController::class, 'inicio'])->name('home');
+Route::middleware('guest')->group(function () {
+    Route::get('cadastro', [SiteController::class, 'cadastro'])->name('cadastro');
+    Route::post('cadastro', [SiteController::class, 'cadastrar'])->middleware('throttle:10,60')->name('cadastro.store');
+});
 
 Route::get('termos', [TermosController::class, 'show'])->name('termos');
 Route::get('privacidade', [TermosController::class, 'show'])->name('privacidade');

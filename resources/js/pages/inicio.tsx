@@ -1,8 +1,21 @@
+import { AvisoSucesso } from '@/components/pagina';
 import AppLayout from '@/layouts/app-layout';
 import { dinheiro } from '@/lib/formato';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AlertTriangle, BarChart3, ChevronRight, Clock, FileText, ShieldAlert, ShoppingBag, Tag, UserRound } from 'lucide-react';
+import {
+    AlertTriangle,
+    BarChart3,
+    CheckCircle2,
+    ChevronRight,
+    Circle,
+    Clock,
+    FileText,
+    ShieldAlert,
+    ShoppingBag,
+    Tag,
+    UserRound,
+} from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Início', href: '/inicio' }];
 
@@ -17,6 +30,7 @@ interface InicioProps {
         notasNaSefaz: number;
     };
     certificado: { validoAte: string; diasParaVencer: number; vencendo: boolean; vencido: boolean } | null;
+    primeirosPassos: { titulo: string; rota: string; feito: boolean }[] | null;
 }
 
 function saudacao(): string {
@@ -26,7 +40,7 @@ function saudacao(): string {
     return 'Boa noite';
 }
 
-export default function Inicio({ hoje: dia, resumo, certificado }: InicioProps) {
+export default function Inicio({ hoje: dia, resumo, certificado, primeirosPassos }: InicioProps) {
     const { auth } = usePage<SharedData>().props;
     const primeiroNome = auth.user.name.split(' ')[0];
     const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -42,6 +56,37 @@ export default function Inicio({ hoje: dia, resumo, certificado }: InicioProps) 
                         {saudacao()}, {primeiroNome}
                     </h1>
                 </header>
+
+                <AvisoSucesso />
+
+                {primeirosPassos && (
+                    <section className="bg-card flex flex-col gap-3 rounded-xl border p-6">
+                        <h2 className="text-base font-semibold">
+                            Primeiros passos{' '}
+                            <span className="text-muted-foreground text-sm font-normal">
+                                · {primeirosPassos.filter((p) => p.feito).length} de {primeirosPassos.length}
+                            </span>
+                        </h2>
+                        <ol className="flex flex-col gap-1">
+                            {primeirosPassos.map((p) => (
+                                <li key={p.rota}>
+                                    <Link
+                                        href={route(p.rota)}
+                                        className={`flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-[#f1ece2] ${p.feito ? 'text-muted-foreground line-through' : 'font-medium'}`}
+                                    >
+                                        {p.feito ? (
+                                            <CheckCircle2 className="size-4 shrink-0 text-[#22552f]" />
+                                        ) : (
+                                            <Circle className="text-dourado-texto size-4 shrink-0" />
+                                        )}
+                                        {p.titulo}
+                                        {!p.feito && <ChevronRight className="ml-auto size-4" />}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                )}
 
                 {auth.user.eAdministrador && certificado && (certificado.vencido || certificado.vencendo) && (
                     <Link
