@@ -112,13 +112,13 @@ export function LegendaGrade() {
     return (
         <div className="text-muted-foreground flex flex-wrap items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
-                <span className="bg-muted inline-block size-3 rounded-sm" /> Em estoque
+                <span className="inline-block size-3 rounded-sm border border-[#d8d2c6] bg-[#ece8e0]" /> Em estoque
             </span>
             <span className="flex items-center gap-1.5">
-                <span className="inline-block size-3 rounded-sm bg-[#fbefd9]" /> Abaixo do mínimo
+                <span className="inline-block size-3 rounded-sm border border-[#e3c98f] bg-[#fbefd9]" /> Abaixo do mínimo
             </span>
             <span className="flex items-center gap-1.5">
-                <span className="inline-block size-3 rounded-sm bg-[#f6e1dc]" /> Zerado
+                <span className="inline-block size-3 rounded-sm border border-[#e2b3a8] bg-[#f6e1dc]" /> Zerado
             </span>
         </div>
     );

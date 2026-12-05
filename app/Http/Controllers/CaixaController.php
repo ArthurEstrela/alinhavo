@@ -114,7 +114,11 @@ class CaixaController extends Controller
         // Caixa aberto: só o administrador acompanha as contas parciais.
         abort_if($caixa->aberto() && ! $request->user()->eAdministrador(), 403);
 
-        return Inertia::render('caixas/show', ['caixa' => $this->paraTela($caixa, mostrarEsperado: true)]);
+        return Inertia::render('caixas/show', [
+            'caixa' => $this->paraTela($caixa, mostrarEsperado: true),
+            // O atalho para vender só faz sentido logo depois de fechar o último caixa.
+            'ultimo' => ! $caixa->aberto() && ! Caixa::where('numero', '>', $caixa->numero)->exists() && ! Caixa::emAberto()->exists(),
+        ]);
     }
 
     /** @return array<string, mixed> */

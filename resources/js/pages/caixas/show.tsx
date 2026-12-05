@@ -75,7 +75,7 @@ function Cupom({ caixa }: { caixa: CaixaDetalhe }) {
     );
 }
 
-export default function CaixaShow({ caixa }: { caixa: CaixaDetalhe }) {
+export default function CaixaShow({ caixa, ultimo = false }: { caixa: CaixaDetalhe; ultimo?: boolean }) {
     const { auth } = usePage<SharedData>().props;
     const dinheiroForma = caixa.formas.find((f) => f.forma === 'dinheiro');
 
@@ -119,11 +119,13 @@ export default function CaixaShow({ caixa }: { caixa: CaixaDetalhe }) {
                         <p className="text-sm">
                             Esperado {dinheiro(dinheiroForma?.esperado ?? 0)} · contado {dinheiro(dinheiroForma?.contado ?? 0)}
                         </p>
-                        <Button size="lg" asChild>
-                            <Link href={route('vendas.create')}>
-                                <ShoppingBag /> Ir para o caixa
-                            </Link>
-                        </Button>
+                        {ultimo && (
+                            <Button size="lg" asChild>
+                                <Link href={route('vendas.create')}>
+                                    <ShoppingBag /> Ir para o caixa
+                                </Link>
+                            </Button>
+                        )}
                     </section>
                 )}
 
