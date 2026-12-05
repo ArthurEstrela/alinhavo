@@ -226,8 +226,10 @@ class PedidoGestaoTest extends TestCase
 
         // Link adulterado ou vencido não entra.
         $this->post($this->site('/conta/sair'));
-        $this->get(str_replace('maria%40email.com', 'outra%40email.com', $link))->assertForbidden();
+        $this->get(str_replace('maria%40email.com', 'outra%40email.com', $link))->assertRedirect($this->site('/conta'))->assertSessionHas('linkVencido');
+        $this->get($this->site('/conta'))->assertDontSee($pedido->numeroFormatado());
         $this->travel(31)->minutes();
-        $this->get($link)->assertForbidden();
+        $this->get($link)->assertRedirect($this->site('/conta'));
+        $this->get($this->site('/conta'))->assertSee('Este link venceu')->assertDontSee('outra@email.com');
     }
 }

@@ -11,6 +11,11 @@
         <h1 class="font-titulo text-4xl font-semibold">Meus pedidos</h1>
 
         @if (! $email)
+            @if (session('linkVencido'))
+                <p class="mt-6 rounded-md bg-[#f6e7dc] px-4 py-3 text-sm text-[#8a3d1c]">
+                    Este link venceu ou já não vale. Informe o e-mail abaixo e mandamos um novo.
+                </p>
+            @endif
             @if (session('linkEnviado'))
                 <p class="mt-6 rounded-md bg-[#e3efe5] px-4 py-3 text-sm text-[#22552f]">
                     Se houver pedidos com esse e-mail, mandamos um link para vê-los. Confira a caixa de entrada (e o spam). O link vale por 30 minutos.

@@ -73,7 +73,9 @@ class ContaController extends Controller
         $email = Str::lower((string) $request->query('email'));
         $expira = (int) $request->query('expira');
 
-        abort_unless($expira > now()->timestamp && hash_equals($this->assinatura($loja, $email, $expira), (string) $request->query('assinatura')), 403, 'Este link venceu. Peça um novo.');
+        if (! ($expira > now()->timestamp && hash_equals($this->assinatura($loja, $email, $expira), (string) $request->query('assinatura')))) {
+            return to_route('vitrine.conta')->with('linkVencido', true);
+        }
 
         $request->session()->regenerate();
         $request->session()->put($this->chaveSessao($loja), $email);
