@@ -208,6 +208,14 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Cancelar uma venda paga com vale devolve o saldo. Venda que já teve troca não pode ser cancelada. Venda do site não usa troca no balcão (devolução pelo pedido, com estorno).
 - O administrador pode cancelar um vale (perdido, emitido por engano).
 
+**Controle de caixa** (2.5, `App\Caixa\ControleCaixa`).
+- Ligado por padrão (Configurações da loja › Controle de caixa). Com ele, o caixa só vende aberto: abre com o troco da gaveta. Um caixa aberto por loja; toda venda do balcão fica ligada a ele.
+- Sangria (dinheiro sai: depósito, conta paga) e suprimento (entra: mais troco), com motivo. Sangria maior do que a gaveta tem é recusada.
+- Fechamento: conta o dinheiro (obrigatório) e, se quiser, Pix e cartões pelo relatório da maquininha. Esperado do dinheiro = troco + vendas em dinheiro + suprimentos − sangrias − devoluções. **O vendedor fecha às cegas** (não vê o esperado antes); o administrador vê. O esperado fica guardado como retrato da hora do fechamento.
+- Venda cancelada no mesmo caixa só sai das contas. Venda de um caixa já fechado devolve o dinheiro da gaveta de hoje (movimento "Devolução"); sem caixa aberto, o cancelamento pede para abrir. Troca com dinheiro de volta também sai da gaveta.
+- Resumo do caixa para imprimir na bobina de 80 mm (com linha para assinatura). **Caixas** no menu do administrador: histórico com sobra/falta de cada fechamento.
+- `LojaFactory` cria lojas **sem** controle de caixa para os testes venderem direto; use `->comCaixa()` para testá-lo.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -244,5 +252,5 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S11 | Site: domínio próprio, HTTPS automático, SEO | **Feita** |
 | 2.5a | Integração contínua no GitHub (lint + testes em SQLite e PostgreSQL) | **Feita** |
 | 2.5b | Troca no balcão com vale-troca | **Feita** |
-| 2.5c | Controle de caixa: abertura, sangria, suprimento, fechamento | A fazer |
+| 2.5c | Controle de caixa: abertura, sangria, suprimento, fechamento | **Feita** |
 | 2.5d | Tributos aproximados no cupom (Lei 12.741, tabela IBPT) | A fazer |

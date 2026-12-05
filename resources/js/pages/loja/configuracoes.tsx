@@ -19,6 +19,7 @@ interface Props {
         parcelasMaximas: number;
         plano: string;
         prazoTrocaDias: number;
+        controleCaixa: boolean;
         validadeValeDias: number;
     };
 }
@@ -33,6 +34,7 @@ export default function ConfiguracoesLoja({ loja }: Props) {
         desconto_maximo_vendedor: loja.descontoMaximoVendedor.replace('.', ','),
         parcelas_maximas: String(loja.parcelasMaximas),
         prazo_troca_dias: String(loja.prazoTrocaDias),
+        controle_caixa: loja.controleCaixa,
         validade_vale_dias: String(loja.validadeValeDias),
     });
 
@@ -185,6 +187,21 @@ export default function ConfiguracoesLoja({ loja }: Props) {
                                 required
                             />
                         </Campo>
+                        <label className="flex items-start gap-3 text-sm sm:col-span-2">
+                            <input
+                                type="checkbox"
+                                className="mt-1 size-4"
+                                checked={data.controle_caixa}
+                                onChange={(e) => setData('controle_caixa', e.target.checked)}
+                            />
+                            <span>
+                                <b>Controle de caixa</b>
+                                <span className="text-muted-foreground block">
+                                    Abrir o caixa com o troco, registrar sangrias e suprimentos e fechar conferindo o dinheiro. Com ele ligado, só se
+                                    vende com o caixa aberto.
+                                </span>
+                            </span>
+                        </label>
                     </section>
 
                     <section className="bg-card grid gap-5 rounded-xl border p-6 sm:grid-cols-2">

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Caixa\ControleCaixa;
 use App\Cobranca\Cobranca;
 use App\Enums\Perfil;
 use App\Enums\Plano;
@@ -204,8 +205,18 @@ class DatabaseSeeder extends Seeder
         $ultima = null;
         $hoje = now()->startOfDay(); // fixo: o setTestNow abaixo mexe no now()
 
+        $caixa = app(ControleCaixa::class);
+
         for ($dias = 20; $dias >= 0; $dias--) {
             $quantas = $dias === 0 ? 3 : mt_rand(0, 4);
+            if ($quantas === 0) {
+                continue; // loja fechada
+            }
+
+            // Controle de caixa: abre de manhã com R$ 100 de troco.
+            Carbon::setTestNow($hoje->copy()->subDays($dias)->setTime(8, 40));
+            $aberto = $caixa->abrir($juliana, 10000);
+
             for ($n = 0; $n < $quantas; $n++) {
                 Carbon::setTestNow($hoje->copy()->subDays($dias)->setTime($dias === 0 ? mt_rand(9, 11) : mt_rand(9, 17), mt_rand(0, 59)));
 
@@ -229,6 +240,15 @@ class DatabaseSeeder extends Seeder
                     [$pagamento],
                     clienteId: mt_rand(0, 2) === 0 && $clientes ? $clientes[mt_rand(0, count($clientes) - 1)] : null,
                 );
+            }
+
+            // Hoje fica aberto; os outros dias fecham conferidos (um com falta de R$ 2 em moedas).
+            if ($dias > 0) {
+                Carbon::setTestNow($hoje->copy()->subDays($dias)->setTime(18, 10));
+                $esperado = $caixa->resumo($aberto)['esperado'];
+                $contado = array_intersect_key($esperado, array_flip(ControleCaixa::CONFERIDAS));
+                $contado['dinheiro'] -= $dias === 6 ? 200 : 0;
+                $caixa->fechar($juliana, $aberto, $contado, $dias === 6 ? 'Faltaram moedas' : null);
             }
         }
 

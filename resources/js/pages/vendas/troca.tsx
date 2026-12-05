@@ -149,7 +149,7 @@ export default function Troca({ venda, prazo, validadeVale, motivos }: Props) {
                             />
                             <span>
                                 <b>Dinheiro de volta</b> ({dinheiro(total)}){' '}
-                                {admin ? '— devolva pela mesma forma que ele pagou.' : '— só o administrador.'}
+                                {admin ? '— em espécie, sai da gaveta do caixa.' : '— só o administrador.'}
                             </span>
                         </label>
                     </div>

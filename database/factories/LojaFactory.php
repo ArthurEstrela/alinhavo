@@ -25,7 +25,14 @@ class LojaFactory extends Factory
             'ativa' => true,
             // Já com os termos aceitos; use semAceite() para testar o aceite.
             'termos_versao' => config('alinhavo.termos.versao'),
+            // Sem controle de caixa para os testes venderem direto; use comCaixa() para testá-lo.
+            'controle_caixa' => false,
         ];
+    }
+
+    public function comCaixa(): static
+    {
+        return $this->state(['controle_caixa' => true]);
     }
 
     public function semAceite(): static

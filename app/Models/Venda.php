@@ -15,7 +15,7 @@ class Venda extends Model
     protected $table = 'vendas';
 
     protected $fillable = [
-        'numero', 'canal', 'cliente_id', 'vendedor_id', 'registrada_por', 'situacao', 'subtotal', 'desconto',
+        'caixa_id', 'numero', 'canal', 'cliente_id', 'vendedor_id', 'registrada_por', 'situacao', 'subtotal', 'desconto',
         'total', 'troco', 'observacao', 'cancelada_em', 'cancelada_por', 'motivo_cancelamento',
     ];
 
@@ -68,6 +68,11 @@ class Venda extends Model
     public function canceladaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelada_por');
+    }
+
+    public function caixa(): BelongsTo
+    {
+        return $this->belongsTo(Caixa::class);
     }
 
     public function cancelada(): bool

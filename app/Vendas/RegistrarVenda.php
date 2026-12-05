@@ -6,6 +6,7 @@ use App\Enums\FormaPagamento;
 use App\Enums\TipoMovimentacao;
 use App\Estoque\Estoque;
 use App\Estoque\EstoqueInsuficiente;
+use App\Models\Caixa;
 use App\Models\Cliente;
 use App\Models\User;
 use App\Models\Vale;
@@ -92,7 +93,18 @@ class RegistrarVenda
         for ($tentativa = 1; ; $tentativa++) {
             try {
                 return DB::transaction(function () use ($operador, $loja, $quantidades, $variacoes, $subtotal, $desconto, $total, $troco, $linhasPagamento, $clienteId, $vendedorId, $observacao) {
+                    // Controle de caixa: a venda entra no caixa aberto. A leitura travada
+                    // segura o fechamento até a venda terminar (e vendas não esperam umas pelas outras).
+                    $caixaId = null;
+                    if ($loja->controle_caixa) {
+                        $caixaId = Caixa::emAberto()->sharedLock()->value('id');
+                        if ($caixaId === null) {
+                            throw new VendaInvalida('O caixa está fechado. Abra o caixa para vender.');
+                        }
+                    }
+
                     $venda = Venda::create([
+                        'caixa_id' => $caixaId,
                         'numero' => (int) Venda::withoutGlobalScope('loja')->where('loja_id', $loja->id)->max('numero') + 1,
                         'cliente_id' => $clienteId,
                         'vendedor_id' => $vendedorId,

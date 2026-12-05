@@ -114,7 +114,7 @@ export default function TrocaShow({ troca }: Props) {
                         <>
                             <p className="text-sm font-semibold">Devolução em dinheiro</p>
                             <p className="font-serif text-3xl">{dinheiro(troca.valor)}</p>
-                            <p className="text-sm">Devolva ao cliente pela mesma forma que ele pagou.</p>
+                            <p className="text-sm">Em espécie, da gaveta do caixa.</p>
                         </>
                     )}
                     <div className="mt-3 flex flex-wrap justify-center gap-3">

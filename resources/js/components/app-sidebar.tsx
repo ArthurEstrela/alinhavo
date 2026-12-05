@@ -6,6 +6,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     Boxes,
+    Coins,
     Factory,
     FileText,
     Globe,
@@ -36,6 +37,7 @@ const itensLoja: NavItem[] = [
 
 const itensAdministracao: NavItem[] = [
     { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
+    { title: 'Caixas', url: '/caixas', icon: Coins },
     { title: 'NFC-e', url: '/nfce', icon: ReceiptText },
     { title: 'Pedidos do site', url: '/pedidos', icon: Package },
     { title: 'Site', url: '/site', icon: Globe },

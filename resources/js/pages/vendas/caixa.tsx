@@ -1,4 +1,5 @@
 import { Campo, classeCampo } from '@/components/campo';
+import { AbrirCaixa, BarraCaixa, type CaixaAberto } from '@/components/controle-caixa';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -46,6 +47,8 @@ interface Props {
     vendedores: { id: number; nome: string }[];
     descontoMaximo: number;
     parcelasMaximas: number;
+    /** false: loja sem controle de caixa; null: caixa fechado. */
+    caixa: CaixaAberto | null | false;
 }
 
 const GUARDADO = 'alinhavo-caixa';
@@ -450,7 +453,19 @@ function Receber({
 
 /* -------------------------------------------------------------------------- */
 
-export default function Caixa({ formas, vendedores, descontoMaximo, parcelasMaximas }: Props) {
+export default function PaginaCaixa(props: Props) {
+    if (props.caixa === null) {
+        return (
+            <AppLayout breadcrumbs={[{ title: 'Caixa', href: '/caixa' }]}>
+                <Head title="Abrir o caixa" />
+                <AbrirCaixa />
+            </AppLayout>
+        );
+    }
+    return <Caixa {...props} />;
+}
+
+function Caixa({ formas, vendedores, descontoMaximo, parcelasMaximas, caixa }: Props) {
     const { auth, errors } = usePage<SharedData & { errors: Record<string, string> }>().props;
     const inicial = useMemo(lerGuardado, []);
     const [linhas, setLinhas] = useState<Linha[]>(inicial.linhas);
@@ -586,6 +601,7 @@ export default function Caixa({ formas, vendedores, descontoMaximo, parcelasMaxi
     return (
         <AppLayout breadcrumbs={[{ title: 'Caixa', href: '/caixa' }]}>
             <Head title="Caixa" />
+            {caixa && <BarraCaixa caixa={caixa} />}
             <div className="grid flex-1 items-start gap-6 p-4 md:p-6 lg:grid-cols-[1fr_360px]">
                 <section className="flex min-w-0 flex-col gap-4">
                     <div className="relative">

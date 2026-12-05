@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssinaturaController;
+use App\Http\Controllers\CaixaController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CertificadoController;
 use App\Http\Controllers\ClienteController;
@@ -66,6 +67,13 @@ Route::middleware(['auth', 'aceite'])->group(function () {
     Route::get('caixa/buscar', [VendaController::class, 'buscar'])->name('vendas.buscar');
     Route::get('caixa/clientes', [VendaController::class, 'clientes'])->name('vendas.clientes');
     Route::get('caixa/vale', [TrocaController::class, 'vale'])->name('vendas.vale');
+
+    // Controle de caixa (qualquer usuário abre, faz sangria/suprimento e fecha).
+    Route::post('caixa/abrir', [CaixaController::class, 'abrir'])->name('caixa.abrir');
+    Route::post('caixa/movimento', [CaixaController::class, 'movimento'])->name('caixa.movimento');
+    Route::get('caixas/{caixa}/fechar', [CaixaController::class, 'fechamento'])->name('caixas.fechamento');
+    Route::post('caixas/{caixa}/fechar', [CaixaController::class, 'fechar'])->name('caixas.fechar');
+    Route::get('caixas/{caixa}', [CaixaController::class, 'show'])->whereNumber('caixa')->name('caixas.show');
 
     // Trocas e devoluções no balcão (vendedor também; dinheiro de volta só o administrador).
     Route::get('trocas', [TrocaController::class, 'index'])->name('trocas.index');
@@ -194,6 +202,7 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         Route::get('loja', [LojaController::class, 'edit'])->name('loja.edit');
         Route::put('loja', [LojaController::class, 'update'])->name('loja.update');
 
+        Route::get('caixas', [CaixaController::class, 'index'])->name('caixas.index');
         Route::post('vales/{vale}/cancelar', [TrocaController::class, 'cancelarVale'])->name('vales.cancelar');
 
         // LGPD: cópia e exclusão dos dados pessoais do cliente.

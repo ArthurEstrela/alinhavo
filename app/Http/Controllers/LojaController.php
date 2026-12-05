@@ -30,6 +30,7 @@ class LojaController extends Controller
                 'descontoMaximoVendedor' => (string) $loja->desconto_maximo_vendedor,
                 'parcelasMaximas' => $loja->parcelas_maximas,
                 'prazoTrocaDias' => $loja->prazo_troca_dias,
+                'controleCaixa' => $loja->controle_caixa,
                 'validadeValeDias' => $loja->validade_vale_dias,
                 'plano' => $loja->plano->rotulo(),
             ],
@@ -54,6 +55,7 @@ class LojaController extends Controller
             'estoque_minimo_padrao' => ['required', 'integer', 'min:0', 'max:9999'],
             'desconto_maximo_vendedor' => ['required', 'numeric', 'min:0', 'max:100'],
             'parcelas_maximas' => ['required', 'integer', 'min:1', 'max:12'],
+            'controle_caixa' => ['sometimes', 'boolean'],
             'prazo_troca_dias' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
             'validade_vale_dias' => ['sometimes', 'required', 'integer', 'min:1', 'max:1825'],
         ], [], [

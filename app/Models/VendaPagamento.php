@@ -22,6 +22,11 @@ class VendaPagamento extends Model
         ];
     }
 
+    public function venda(): BelongsTo
+    {
+        return $this->belongsTo(Venda::class);
+    }
+
     public function vale(): BelongsTo
     {
         return $this->belongsTo(Vale::class);

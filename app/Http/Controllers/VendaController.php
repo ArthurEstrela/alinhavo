@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Caixa\ControleCaixa;
 use App\Enums\FormaPagamento;
 use App\Fiscal\Nfce\EmitirNfce;
 use App\Models\Cliente;
@@ -30,7 +31,7 @@ use Inertia\Response;
 class VendaController extends Controller
 {
     /** Tela de nova venda. */
-    public function create(Request $request): Response
+    public function create(Request $request, ControleCaixa $controle): Response
     {
         $usuario = $request->user();
         $loja = $usuario->loja;
@@ -41,7 +42,22 @@ class VendaController extends Controller
                 ->map(fn ($u) => ['id' => $u->id, 'nome' => $u->name]),
             'descontoMaximo' => $usuario->eAdministrador() ? 100 : (float) $loja->desconto_maximo_vendedor,
             'parcelasMaximas' => $loja->parcelas_maximas,
+            'caixa' => $loja->controle_caixa ? $this->caixaAberto($controle) : false,
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function caixaAberto(ControleCaixa $controle): ?array
+    {
+        $caixa = $controle->aberto()?->load('abertoPor:id,name');
+
+        return $caixa ? [
+            'id' => $caixa->id,
+            'numero' => $caixa->numeroFormatado(),
+            'abertoPor' => $caixa->abertoPor->name,
+            'abertura' => $caixa->aberto_em->format($caixa->aberto_em->isToday() ? 'H:i' : 'd/m H:i'),
+            'deOutroDia' => ! $caixa->aberto_em->isToday(),
+        ] : null;
     }
 
     /**

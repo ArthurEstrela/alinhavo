@@ -2,6 +2,8 @@
 
 namespace App\Vendas;
 
+use App\Caixa\CaixaInvalido;
+use App\Caixa\ControleCaixa;
 use App\Enums\TipoMovimentacao;
 use App\Estoque\Estoque;
 use App\Models\Loja;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RegistrarTroca
 {
-    public function __construct(private Estoque $estoque) {}
+    public function __construct(private Estoque $estoque, private ControleCaixa $caixa) {}
 
     /**
      * @param  array<int|string, int|string>  $quantidades  venda_item_id => quantidade
@@ -103,6 +105,15 @@ class RegistrarTroca
                             'total' => Centavos::reais($unitario * $q),
                         ]);
                         $this->estoque->movimentar($item->variacao_id, $q, TipoMovimentacao::Troca, "Troca {$troca->numeroFormatado()} da venda {$venda->numeroFormatado()}", $troca, $usuario->id);
+                    }
+
+                    // Dinheiro de volta sai da gaveta: entra no caixa como devolução.
+                    if ($destino === 'dinheiro' && $loja->controle_caixa) {
+                        try {
+                            $this->caixa->movimentar($usuario, 'devolucao', $total, "Troca {$troca->numeroFormatado()} da venda {$venda->numeroFormatado()}", $troca);
+                        } catch (CaixaInvalido $e) {
+                            throw new VendaInvalida($e->getMessage());
+                        }
                     }
 
                     if ($destino === 'vale') {
