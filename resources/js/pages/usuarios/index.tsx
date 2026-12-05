@@ -50,7 +50,7 @@ export default function UsuariosIndex({ usuarios }: { usuarios: UsuarioLinha[] }
                 )}
                 <InputError message={errors.situacao ?? errors.perfil} />
 
-                <div className="bg-card overflow-x-auto rounded-xl border">
+                <div className="bg-card relative overflow-x-auto rounded-xl border">
                     <table className="w-full min-w-[640px] border-collapse text-sm">
                         <thead>
                             <tr className="text-muted-foreground border-b text-left text-xs">

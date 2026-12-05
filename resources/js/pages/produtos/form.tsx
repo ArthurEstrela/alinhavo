@@ -352,7 +352,7 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
 
                             <InputError message={errosVariacoes.variacoes} />
 
-                            <div className="overflow-x-auto rounded-lg border">
+                            <div className="relative overflow-x-auto rounded-lg border">
                                 <table className="w-full min-w-[560px] text-sm">
                                     <thead>
                                         <tr className="text-muted-foreground border-b text-left text-xs">

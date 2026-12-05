@@ -288,8 +288,8 @@ export default function Aparencia({ aparencia, fontes, banners, loja }: Props) {
                 </Cabecalho>
                 <AvisoSucesso />
 
-                <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
-                    <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_26rem]">
+                    <div className="flex min-w-0 flex-col gap-6">
                         <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
                             <h2 className="text-base font-semibold">Logo</h2>
                             <div className="flex flex-wrap items-center gap-4">

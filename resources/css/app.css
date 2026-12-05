@@ -302,3 +302,11 @@ html {
 [data-sidebar='content']:hover {
     scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
+
+/* Tabelas do texto legal rolam de lado no celular, sem empurrar a página. */
+@media (max-width: 640px) {
+    .texto-legal table {
+        display: block;
+        overflow-x: auto;
+    }
+}

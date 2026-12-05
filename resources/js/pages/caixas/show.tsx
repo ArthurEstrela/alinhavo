@@ -141,7 +141,7 @@ export default function CaixaShow({ caixa }: { caixa: CaixaDetalhe }) {
                     ))}
                 </section>
 
-                <section className="bg-card overflow-x-auto rounded-xl border">
+                <section className="bg-card relative overflow-x-auto rounded-xl border">
                     <table className="w-full min-w-[560px] text-sm">
                         <thead className="text-muted-foreground text-left text-xs uppercase">
                             <tr className="border-b">

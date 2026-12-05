@@ -666,7 +666,7 @@ function Caixa({ formas, vendedores, descontoMaximo, parcelasMaximas, caixa }: P
                         </p>
                     )}
 
-                    <div className="bg-card overflow-x-auto rounded-xl border">
+                    <div className="bg-card relative overflow-x-auto rounded-xl border">
                         {linhas.length === 0 ? (
                             <p className="text-muted-foreground px-6 py-16 text-center text-sm">Nenhuma peça ainda. Passe as etiquetas no leitor.</p>
                         ) : (

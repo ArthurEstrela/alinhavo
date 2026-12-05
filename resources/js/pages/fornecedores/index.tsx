@@ -59,7 +59,7 @@ export default function FornecedoresIndex({ fornecedores, filtros }: { fornecedo
                                             {f.nomeFantasia && <span className="text-muted-foreground text-xs">{f.razaoSocial}</span>}
                                         </div>
                                     </Td>
-                                    <Td className="font-mono text-xs">{f.cnpj}</Td>
+                                    <Td className="font-mono text-xs whitespace-nowrap">{f.cnpj}</Td>
                                     <Td>
                                         <div className="text-muted-foreground flex flex-col text-xs">
                                             <span>{f.telefone}</span>

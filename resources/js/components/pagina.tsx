@@ -72,7 +72,7 @@ export function CampoBusca({
     }, [texto]);
 
     return (
-        <div className="bg-card flex h-11 max-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3">
+        <div className="bg-card flex h-11 max-h-11 min-w-60 flex-1 items-center gap-2 rounded-lg border px-3">
             <Search className="text-muted-foreground size-4 shrink-0" />
             <Input
                 type="search"
@@ -137,7 +137,7 @@ export function Situacao({ ativo, feminino = false }: { ativo: boolean; feminino
 /** Tabela com rolagem horizontal no celular. */
 export function Tabela({ children, minimo = 640 }: { children: ReactNode; minimo?: number }) {
     return (
-        <div className="bg-card overflow-x-auto rounded-xl border">
+        <div className="bg-card relative overflow-x-auto rounded-xl border">
             <table className="w-full border-collapse text-sm" style={{ minWidth: minimo }}>
                 {children}
             </table>

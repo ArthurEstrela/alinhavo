@@ -47,7 +47,7 @@ export function GradeEstoque({
     const tamCelula = compacta ? 'min-w-9 px-1.5 py-1 text-xs' : 'min-w-14 px-2 py-2 text-sm';
 
     return (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
             <table className="border-separate border-spacing-1">
                 <thead>
                     <tr>

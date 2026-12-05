@@ -55,8 +55,8 @@ export default function ClientesIndex({ clientes, filtros }: { clientes: Paginad
                                             {c.email && <span className="text-muted-foreground text-xs">{c.email}</span>}
                                         </div>
                                     </Td>
-                                    <Td className="font-mono text-xs">{c.cpf}</Td>
-                                    <Td>{c.telefone}</Td>
+                                    <Td className="font-mono text-xs whitespace-nowrap">{c.cpf}</Td>
+                                    <Td className="whitespace-nowrap">{c.telefone}</Td>
                                     <Td className="text-muted-foreground">{c.desde}</Td>
                                     <Td>
                                         <div className="flex justify-end">
