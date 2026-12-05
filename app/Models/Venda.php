@@ -6,6 +6,7 @@ use App\Models\Concerns\PertenceALoja;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Venda extends Model
 {
@@ -37,6 +38,11 @@ class Venda extends Model
     public function pagamentos(): HasMany
     {
         return $this->hasMany(VendaPagamento::class)->orderBy('id');
+    }
+
+    public function nota(): HasOne
+    {
+        return $this->hasOne(NotaConsumidor::class);
     }
 
     public function cliente(): BelongsTo

@@ -130,8 +130,19 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - `RegistrarVenda`: preço e custo vêm sempre do cadastro (a tela só manda peça e quantidade). Contas em centavos inteiros (`Centavos`). Desconto do vendedor limitado pela configuração da loja; o administrador não tem limite. A soma dos pagamentos tem que fechar com o total; no dinheiro, o que passa vira troco. Vários pagamentos por venda.
 - Tudo numa transação: se uma peça acabar no meio (outro caixa ou o site vendeu), a venda inteira volta. O número da venda é sequencial por loja.
 - `CancelarVenda`: só administrador, com motivo; as peças voltam ao estoque.
-- O comprovante (`/vendas/{id}/comprovante`) é para bobina de 80 mm e diz "Não é documento fiscal" até a NFC-e (fase 1.5).
+- O comprovante (`/vendas/{id}/comprovante`) é para bobina de 80 mm. Sem NFC-e, diz "Não é documento fiscal"; com NFC-e, vira o DANFCE (com QR code).
 - O custo de cada item fica guardado na venda, então o lucro dos relatórios não muda quando o custo do produto muda depois.
+
+**NFC-e** (`App\Fiscal\Nfce`, modelo 65).
+- Só Simples Nacional/MEI (CSOSN). Regime normal (CRT 3) fica bloqueado até a reforma tributária (IBS/CBS) ser tratada. Os códigos (CSOSN, CST de PIS/COFINS) são configuração da loja em **Configurações › Nota fiscal**: confirme com o contador.
+- `EmitirNfce` roda depois que a venda está gravada; problema fiscal **nunca desfaz a venda**. O número é reservado com a linha da loja travada; nota rejeitada reaproveita o mesmo número na próxima tentativa ("Emitir de novo" na venda).
+- SEFAZ fora do ar: primeiro consulta a chave (a nota pode ter sido autorizada sem resposta); se não, emite em **contingência offline** (tpEmis 9; GO não usa EPEC) e o comando `alinhavo:transmitir-nfce` (a cada 5 min) transmite depois. O prazo legal é 24 h.
+- Cancelamento (evento 110111) dentro do prazo configurado (padrão 30 min). Cancelar a venda cancela a NFC-e primeiro; se a SEFAZ recusar, a venda não é cancelada.
+- QR code versão 3: CSC opcional (só se a SEFAZ do estado pedir).
+- `RequisitosNfce` diz o que falta (certificado, IE, endereço, código IBGE, NCM dos produtos) antes de ligar a NFC-e.
+- `ALINHAVO_SEFAZ=simulada` autoriza de mentira (sem certificado) para desenvolvimento e demonstração. Em produção é sempre `real`.
+- Responsável técnico (grupo infRespTec): `ALINHAVO_RESP_TEC_CNPJ`, `_CONTATO`, `_EMAIL`, `_FONE` no `.env`. Algumas UFs exigem; preencha com os dados da empresa que desenvolve o sistema.
+- Falta: testar com o certificado real em homologação; a mensagem de tributos aproximados da Lei 12.741 ainda não sai no DANFCE.
 
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
@@ -159,3 +170,7 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S5 | Leitura do DANFE na SEFAZ (sped-nfe) | **Feita** (falta testar com certificado e nota reais) |
 | S6 | Caixa (PDV), comprovante, vendas e cancelamento | **Feita** |
 | S7 | Relatórios, painel do dia, histórico do cliente, carga por planilha, produção em Docker | **Feita** (falta a VPS e a implantação na loja) |
+| 1.5a | NFC-e: emissão no caixa, contingência, cancelamento, DANFCE, configuração fiscal | **Feita** (falta testar com certificado real em homologação) |
+| 1.5b | Cadastro de lojas pelo painel da plataforma | Próxima |
+| 1.5c | Cobrança recorrente, termos de uso, LGPD | A fazer |
+| 1.5d | Página de vendas do Alinhavo | A fazer |

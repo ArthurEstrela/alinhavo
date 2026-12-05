@@ -4,6 +4,8 @@ namespace App\Vendas;
 
 use App\Enums\TipoMovimentacao;
 use App\Estoque\Estoque;
+use App\Fiscal\Nfce\EmitirNfce;
+use App\Fiscal\Nfce\NfceInvalida;
 use App\Models\User;
 use App\Models\Venda;
 use Illuminate\Support\Facades\DB;
@@ -13,10 +15,23 @@ use Illuminate\Support\Facades\DB;
  */
 class CancelarVenda
 {
-    public function __construct(private Estoque $estoque) {}
+    public function __construct(private Estoque $estoque, private EmitirNfce $nfce) {}
 
     public function executar(Venda $venda, User $administrador, string $motivo): void
     {
+        if ($venda->cancelada()) {
+            throw new VendaInvalida('Esta venda já foi cancelada.');
+        }
+
+        // RF75: com NFC-e autorizada, primeiro cancela na SEFAZ (prazo de 30 minutos, em geral).
+        if ($nota = $venda->nota()->first()) {
+            try {
+                $this->nfce->cancelar($nota, "Venda cancelada: {$motivo}");
+            } catch (NfceInvalida $e) {
+                throw new VendaInvalida($e->getMessage());
+            }
+        }
+
         DB::transaction(function () use ($venda, $administrador, $motivo) {
             $venda = Venda::query()->lockForUpdate()->findOrFail($venda->id);
 

@@ -107,5 +107,6 @@ Restaure num banco vazio (ou recrie o volume do postgres antes). **Teste a resta
 
 - Logs do sistema: `docker compose -f docker-compose.producao.yml logs -f app`
 - Notas que a SEFAZ ainda não liberou: o serviço `agendador` roda `alinhavo:consultar-sefaz` a cada 10 minutos.
+- NFC-e emitidas em contingência: o mesmo `agendador` roda `alinhavo:transmitir-nfce` a cada 5 minutos. Se alguma ficar parada, veja em **NFC-e › Em contingência** e use "Transmitir agora".
 - Certificados perto de vencer: o administrador de cada loja vê o aviso no Início a partir de 30 dias antes.
 - Rodar algum comando: `docker compose -f docker-compose.producao.yml exec app php artisan <comando>`

@@ -32,6 +32,21 @@ class DatabaseSeeder extends Seeder
             'nome' => 'M Diniz Multimarcas',
             'slug' => 'm-diniz-multimarcas',
             'plano' => Plano::LojaFisicaESite,
+            // Dados fiscais FICTÍCIOS (CNPJ e IE de exemplo) para demonstrar a NFC-e na SEFAZ simulada.
+            'razao_social' => 'M DINIZ MULTIMARCAS LTDA',
+            'cnpj' => '98765432000198',
+            'inscricao_estadual' => '109876543',
+            'regime_tributario' => 1,
+            'logradouro' => 'Rua Coronel Pedro Inácio',
+            'numero' => '120',
+            'bairro' => 'Centro',
+            'municipio' => 'Orizona',
+            'codigo_municipio' => '5215306',
+            'cep' => '75280000',
+            'uf' => 'GO',
+            'telefone' => '64992338871',
+            'ambiente_sefaz' => 2,
+            'nfce_ativa' => true,
         ]);
 
         $admin = User::create([
@@ -118,11 +133,11 @@ class DatabaseSeeder extends Seeder
         $produto('Polo masculina piquet', $polos, $malharia, 44.95, 89.90, $grade($adulto, ['Preta', 'Branca', 'Azul-marinho']), '61051000');
         $produto('Camisa feminina manga longa jeans', $camisas, $confeccoes, 69.95, 139.90, $grade($adulto, ['Azul claro', 'Azul médio']), '62064000');
         $produto('Calça jeans feminina skinny', $calcas, $confeccoes, 79.95, 159.90, $grade(['36', '38', '40', '42', '44'], ['Azul escuro', 'Preta']), '62046200');
-        $produto('Conjunto infantil coração cravejado', $infantil, $kids, 34.95, 69.90, $grade(['1', '2', '3', '4'], ['Rosa']));
-        $produto('Body manga curta Unicórnio', $bebe, $kids, 14.95, 29.90, $grade(['RN', 'P', 'M', 'G'], ['Branco']));
-        $produto('Brinco de Pérola', $semijoias, null, 12.45, 24.90, [[null, 'Dourado']]);
-        $produto('Pulseira Inspiração', $semijoias, null, 29.95, 59.90, [[null, 'Dourada'], [null, 'Prateada']]);
-        $produto('Biquíni Cecí gatinhos', $praia, null, 49.45, 98.90, $grade(['P', 'M', 'G'], ['Estampado']));
+        $produto('Conjunto infantil coração cravejado', $infantil, $kids, 34.95, 69.90, $grade(['1', '2', '3', '4'], ['Rosa']), '61042200');
+        $produto('Body manga curta Unicórnio', $bebe, $kids, 14.95, 29.90, $grade(['RN', 'P', 'M', 'G'], ['Branco']), '61112000');
+        $produto('Brinco de Pérola', $semijoias, null, 12.45, 24.90, [[null, 'Dourado']], '71171900');
+        $produto('Pulseira Inspiração', $semijoias, null, 29.95, 59.90, [[null, 'Dourada'], [null, 'Prateada']], '71171900');
+        $produto('Biquíni Cecí gatinhos', $praia, null, 49.45, 98.90, $grade(['P', 'M', 'G'], ['Estampado']), '61124100');
     }
 
     /**

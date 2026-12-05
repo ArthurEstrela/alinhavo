@@ -7,10 +7,12 @@ use App\Http\Controllers\ConferenciaNotaController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\EtiquetaController;
+use App\Http\Controllers\FiscalController;
 use App\Http\Controllers\FornecedorController;
 use App\Http\Controllers\ImportacaoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\LojaController;
+use App\Http\Controllers\NfceController;
 use App\Http\Controllers\NotaEntradaController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\RelatorioController;
@@ -67,6 +69,13 @@ Route::middleware(['auth'])->group(function () {
 
         // RF36–RF40, RF53
         Route::get('relatorios', RelatorioController::class)->name('relatorios');
+
+        // RF75: NFC-e.
+        Route::get('loja/fiscal', [FiscalController::class, 'edit'])->name('fiscal.edit');
+        Route::put('loja/fiscal', [FiscalController::class, 'update'])->name('fiscal.update');
+        Route::get('nfce', [NfceController::class, 'index'])->name('nfce.index');
+        Route::post('vendas/{venda}/nfce', [NfceController::class, 'emitir'])->name('nfce.emitir');
+        Route::post('nfce/{nota}/transmitir', [NfceController::class, 'transmitir'])->name('nfce.transmitir');
 
         // RF48: só o administrador cancela venda.
         Route::post('vendas/{venda}/cancelar', [VendaController::class, 'cancelar'])->name('vendas.cancelar');

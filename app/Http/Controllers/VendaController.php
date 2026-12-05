@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\FormaPagamento;
+use App\Fiscal\Nfce\EmitirNfce;
 use App\Models\Cliente;
 use App\Models\Produto;
 use App\Models\Variacao;
@@ -99,7 +100,7 @@ class VendaController extends Controller
             ->map(fn (Cliente $c) => ClienteController::paraTela($c)));
     }
 
-    public function store(Request $request, RegistrarVenda $registrar): RedirectResponse
+    public function store(Request $request, RegistrarVenda $registrar, EmitirNfce $nfce): RedirectResponse
     {
         $dados = $request->validate([
             'itens' => ['required', 'array', 'min:1', 'max:200'],
@@ -128,6 +129,13 @@ class VendaController extends Controller
             );
         } catch (VendaInvalida $e) {
             return back()->withErrors(['venda' => $e->getMessage()]);
+        }
+
+        // RF75: a NFC-e sai depois que a venda está gravada. Problema fiscal nunca desfaz a venda.
+        try {
+            $nfce->emitir($venda);
+        } catch (\Throwable $e) {
+            report($e);
         }
 
         return to_route('vendas.show', ['venda' => $venda, 'concluida' => 1]);
@@ -194,7 +202,14 @@ class VendaController extends Controller
 
         return Inertia::render('vendas/comprovante', [
             'venda' => $this->detalhe($venda),
-            'loja' => ['nome' => $loja->nome, 'razaoSocial' => $loja->razao_social, 'cnpj' => $loja->cnpj ? Documento::formatarCnpj($loja->cnpj) : null],
+            'loja' => [
+                'nome' => $loja->nome,
+                'razaoSocial' => $loja->razao_social,
+                'cnpj' => $loja->cnpj ? Documento::formatarCnpj($loja->cnpj) : null,
+                'ie' => $loja->inscricao_estadual,
+                'endereco' => $loja->logradouro ? "{$loja->logradouro}, ".($loja->numero ?: 'S/N')." - {$loja->bairro} - {$loja->municipio}/{$loja->uf}" : null,
+                'homologacao' => $loja->ambiente_sefaz === 2,
+            ],
         ]);
     }
 
@@ -222,7 +237,7 @@ class VendaController extends Controller
      */
     private function detalhe(Venda $venda): array
     {
-        $venda->load(['cliente', 'vendedor:id,name', 'operador:id,name', 'canceladaPor:id,name', 'pagamentos', 'itens.variacao.produto:id,codigo,nome']);
+        $venda->load(['cliente', 'vendedor:id,name', 'operador:id,name', 'canceladaPor:id,name', 'pagamentos', 'itens.variacao.produto:id,codigo,nome,ncm', 'nota']);
 
         return [
             'id' => $venda->id,
@@ -240,8 +255,10 @@ class VendaController extends Controller
             'canceladaEm' => $venda->cancelada_em?->format('d/m/Y H:i'),
             'canceladaPor' => $venda->canceladaPor?->name,
             'motivoCancelamento' => $venda->motivo_cancelamento,
+            'nfce' => $venda->nota?->paraTela(),
             'itens' => $venda->itens->map(fn (VendaItem $i) => [
                 'id' => $i->id,
+                'codigoFiscal' => $i->variacao->produto->codigoFormatado().'-'.$i->variacao_id,
                 'produtoId' => $i->variacao->produto_id,
                 'codigo' => $i->variacao->produto->codigoFormatado(),
                 'produto' => $i->variacao->produto->nome,

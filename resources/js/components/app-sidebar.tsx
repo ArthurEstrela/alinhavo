@@ -12,6 +12,7 @@ import {
     Layers,
     PackagePlus,
     Receipt,
+    ReceiptText,
     Settings2,
     ShoppingBag,
     Tag,
@@ -31,6 +32,7 @@ const itensLoja: NavItem[] = [
 
 const itensAdministracao: NavItem[] = [
     { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
+    { title: 'NFC-e', url: '/nfce', icon: ReceiptText },
     { title: 'Notas de entrada', url: '/notas', icon: FileText },
     { title: 'Entradas', url: '/entradas', icon: PackagePlus },
     { title: 'Categorias', url: '/categorias', icon: Layers },

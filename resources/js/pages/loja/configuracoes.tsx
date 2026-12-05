@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { dinheiro, lerDinheiro, mascaraCnpj, precoSugerido } from '@/lib/formato';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { LoaderCircle, ShieldCheck } from 'lucide-react';
+import { LoaderCircle, ReceiptText, ShieldCheck } from 'lucide-react';
 import { type FormEventHandler } from 'react';
 
 interface Props {
@@ -44,6 +44,11 @@ export default function ConfiguracoesLoja({ loja }: Props) {
             <Head title="Configurações da loja" />
             <div className="flex flex-1 flex-col gap-6 p-6 md:p-8">
                 <Cabecalho titulo="Configurações da loja" subtitulo={`Plano: ${loja.plano}`}>
+                    <Button asChild variant="outline">
+                        <Link href={route('fiscal.edit')}>
+                            <ReceiptText /> Nota fiscal (NFC-e)
+                        </Link>
+                    </Button>
                     <Button asChild variant="outline">
                         <Link href={route('certificado.edit')}>
                             <ShieldCheck /> Certificado digital e SEFAZ

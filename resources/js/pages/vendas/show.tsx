@@ -5,8 +5,8 @@ import AppLayout from '@/layouts/app-layout';
 import { dinheiro } from '@/lib/formato';
 import { type VendaDetalhe } from '@/lib/venda';
 import { type SharedData } from '@/types';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, LoaderCircle, Printer, ShoppingBag, XCircle } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { CheckCircle2, FileCheck2, LoaderCircle, Printer, ShoppingBag, XCircle } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
 function Cancelar({ venda }: { venda: VendaDetalhe }) {
@@ -48,6 +48,60 @@ function Cancelar({ venda }: { venda: VendaDetalhe }) {
                 </Button>
             </div>
         </form>
+    );
+}
+
+const estiloNfce: Record<string, string> = {
+    autorizada: 'bg-[#e3efe5] text-[#22552f]',
+    contingencia: 'bg-[#fbefd9] text-[#7a4b06]',
+    rejeitada: 'bg-[#f6e1dc] text-[#8a2a1b]',
+    cancelada: 'bg-muted text-muted-foreground',
+    processando: 'bg-muted text-muted-foreground',
+};
+
+/** Situação da NFC-e da venda, com o que dá para fazer em cada caso. */
+function CartaoNfce({ venda, admin }: { venda: VendaDetalhe; admin: boolean }) {
+    const nfce = venda.nfce;
+    const [enviando, setEnviando] = useState(false);
+    const visita = { preserveScroll: true, onStart: () => setEnviando(true), onFinish: () => setEnviando(false) };
+    if (!nfce) return null;
+
+    return (
+        <section className={`flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4 text-sm ${estiloNfce[nfce.situacao]}`}>
+            <div className="min-w-0">
+                <p className="flex items-center gap-2 font-semibold">
+                    <FileCheck2 className="size-4" /> NFC-e nº {nfce.numero} · {nfce.rotulo}
+                </p>
+                {nfce.protocolo && (
+                    <p className="text-xs opacity-80">
+                        Protocolo {nfce.protocolo} · {nfce.autorizadaEm}
+                    </p>
+                )}
+                {nfce.mensagem && <p className="mt-1">{nfce.mensagem}</p>}
+            </div>
+            {admin && nfce.situacao === 'rejeitada' && !venda.cancelada && (
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="bg-white"
+                    disabled={enviando}
+                    onClick={() => router.post(route('nfce.emitir', venda.id), {}, visita)}
+                >
+                    {enviando && <LoaderCircle className="animate-spin" />} Emitir de novo
+                </Button>
+            )}
+            {admin && nfce.situacao === 'contingencia' && (
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="bg-white"
+                    disabled={enviando}
+                    onClick={() => router.post(route('nfce.transmitir', nfce.id), {}, visita)}
+                >
+                    {enviando && <LoaderCircle className="animate-spin" />} Transmitir agora
+                </Button>
+            )}
+        </section>
     );
 }
 
@@ -102,6 +156,9 @@ export default function VendaShow({ venda, concluida }: { venda: VendaDetalhe; c
 
                 <AvisoSucesso />
                 {errors.venda && <p className="rounded-lg bg-[#f6e1dc] px-4 py-3 text-sm font-medium text-[#8a2a1b]">{errors.venda}</p>}
+
+                {errors.nfce && <p className="rounded-lg bg-[#f6e1dc] px-4 py-3 text-sm font-medium text-[#8a2a1b]">{errors.nfce}</p>}
+                <CartaoNfce venda={venda} admin={auth.user.eAdministrador} />
 
                 {venda.cancelada && (
                     <p className="flex items-center gap-2 rounded-lg bg-[#f6e1dc] px-4 py-3 text-sm font-medium text-[#8a2a1b]">

@@ -32,7 +32,12 @@ class Loja extends Model
         'ambiente_sefaz',
         'desconto_maximo_vendedor',
         'parcelas_maximas',
+        'inscricao_estadual', 'regime_tributario', 'logradouro', 'numero', 'complemento', 'bairro', 'municipio',
+        'codigo_municipio', 'cep', 'telefone', 'nfce_ativa', 'nfce_serie', 'nfce_proximo_numero', 'nfce_csc_id',
+        'nfce_csc', 'nfce_csosn', 'nfce_cst_pis_cofins', 'nfce_tipo_pix', 'nfce_prazo_cancelamento',
     ];
+
+    protected $hidden = ['nfce_csc'];
 
     protected function casts(): array
     {
@@ -44,6 +49,12 @@ class Loja extends Model
             'ambiente_sefaz' => 'integer',
             'desconto_maximo_vendedor' => 'decimal:2',
             'parcelas_maximas' => 'integer',
+            'regime_tributario' => 'integer',
+            'nfce_ativa' => 'boolean',
+            'nfce_serie' => 'integer',
+            'nfce_proximo_numero' => 'integer',
+            'nfce_csc' => 'encrypted',
+            'nfce_prazo_cancelamento' => 'integer',
         ];
     }
 

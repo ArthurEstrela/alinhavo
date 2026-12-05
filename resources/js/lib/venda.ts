@@ -1,3 +1,19 @@
+export interface NfceTela {
+    id: number;
+    numero: number;
+    serie: number;
+    chave: string | null;
+    situacao: 'processando' | 'autorizada' | 'contingencia' | 'rejeitada' | 'cancelada';
+    rotulo: string;
+    contingencia: boolean;
+    mensagem: string | null;
+    protocolo: string | null;
+    emitidaEm: string;
+    autorizadaEm: string | null;
+    urlQrcode: string | null;
+    urlConsulta: string | null;
+}
+
 export interface VendaDetalhe {
     id: number;
     numero: string;
@@ -14,6 +30,17 @@ export interface VendaDetalhe {
     canceladaEm: string | null;
     canceladaPor: string | null;
     motivoCancelamento: string | null;
-    itens: { id: number; produtoId: number; codigo: string; produto: string; variacao: string; quantidade: number; preco: number; total: number }[];
+    nfce: NfceTela | null;
+    itens: {
+        id: number;
+        codigoFiscal: string;
+        produtoId: number;
+        codigo: string;
+        produto: string;
+        variacao: string;
+        quantidade: number;
+        preco: number;
+        total: number;
+    }[];
     pagamentos: { forma: string; valor: number; recebido: number | null; parcelas: number }[];
 }
