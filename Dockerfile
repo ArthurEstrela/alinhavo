@@ -24,7 +24,8 @@ RUN install-php-extensions soap intl bcmath gd zip \
 ENV PHP_OPCACHE_ENABLE=1 \
     PHP_DATE_TIMEZONE=America/Sao_Paulo \
     PHP_UPLOAD_MAX_FILE_SIZE=10M \
-    PHP_POST_MAX_SIZE=12M
+    PHP_POST_MAX_SIZE=12M \
+    PHP_MEMORY_LIMIT=512M
 
 USER www-data
 WORKDIR /var/www/html

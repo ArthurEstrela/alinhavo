@@ -18,11 +18,11 @@ class ProdutoFotoController extends Controller
     {
         $request->validate([
             'fotos' => ['required', 'array', 'max:'.self::MAXIMO],
-            'fotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:12288', 'dimensions:min_width=400,min_height=400,max_width=8000,max_height=8000'],
+            'fotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240', 'dimensions:min_width=400,min_height=400,max_width=8000,max_height=8000'],
             'cor' => ['nullable', 'string', 'max:255'],
         ], [
             'fotos.*.dimensions' => 'A foto precisa ter pelo menos 400 × 400 pixels.',
-            'fotos.*.max' => 'Cada foto pode ter até 12 MB.',
+            'fotos.*.max' => 'Cada foto pode ter até 10 MB.',
             'fotos.*.mimes' => 'Use fotos JPG, PNG ou WebP.',
         ]);
 

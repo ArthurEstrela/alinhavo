@@ -11,10 +11,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ isset($tituloPagina) ? $tituloPagina.' · '.$loja->nome : $loja->nome }}</title>
     <meta name="description" content="{{ $descricaoPagina ?? ($site['sobre'] ? \Illuminate\Support\Str::limit(strip_tags($site['sobre']), 155) : 'Loja online da '.$loja->nome) }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $loja->urlSite().'/'.ltrim(request()->path(), '/') }}">
     <meta property="og:site_name" content="{{ $loja->nome }}">
     <meta property="og:title" content="{{ $tituloPagina ?? $loja->nome }}">
-    @isset($imagemPagina)<meta property="og:image" content="{{ url($imagemPagina) }}">@endisset
+    <meta property="og:type" content="{{ isset($imagemPagina) ? 'product' : 'website' }}">
+    <meta property="og:url" content="{{ $loja->urlSite().'/'.ltrim(request()->path(), '/') }}">
+    <meta property="og:locale" content="pt_BR">
+    @isset($descricaoPagina)<meta property="og:description" content="{{ $descricaoPagina }}">@endisset
+    @if (isset($imagemPagina))<meta property="og:image" content="{{ url($imagemPagina) }}">
+    @elseif ($loja->site_logo)<meta property="og:image" content="{{ url(\App\Site\Imagens::url($loja->site_logo, 600)) }}">@endif
+    @if ($loja->site_logo)<link rel="icon" href="{{ \App\Site\Imagens::url($loja->site_logo, 600) }}">@endif
     @if ($previa)<meta name="robots" content="noindex">@endif
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="{{ $urlFontes }}">

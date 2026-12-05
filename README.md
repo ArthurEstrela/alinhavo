@@ -194,6 +194,11 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - E-mails para quem comprou (RF73, `AvisoPedido`, com o nome da loja como remetente e resposta para o administrador): recebido, pago, enviado (com rastreio), pronto para retirar, cancelado, Pix vencido. A loja recebe e-mail de pedido pago. Falha de e-mail nunca trava o pedido.
 - Área do cliente (RF72): **Meus pedidos** no site, sem senha: link por e-mail que vale 30 min (assinado; resposta igual exista ou não pedido com o e-mail).
 
+**Site da loja – domínio e SEO** (S11).
+- HTTPS automático para qualquer site de loja: o Caddy usa `on_demand_tls` e pergunta a `/caddy/permitido?domain=` (o sistema, `{slug}.{dominio dos sites}` de loja ativa ou domínio próprio, com ou sem `www`). Para os subdomínios, DNS curinga `*.lojas...`.
+- Domínio próprio em Site › Domínio próprio (normaliza `https://www.Loja.com.br/x` para `loja.com.br`, recusa domínio do Alinhavo e repetido) e "Verificar o DNS" (CNAME do www para o endereço padrão ou A para `ALINHAVO_IP_SERVIDOR`).
+- SEO: `sitemap.xml` (início, categorias, produtos visíveis) e `robots.txt` por loja (site desligado: `Disallow: /`); `canonical` e prévia de link (Open Graph) sempre no endereço oficial (domínio próprio, se houver); dados estruturados de produto.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -227,4 +232,4 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S8 | Site: vitrine, fotos, identidade visual (cores, fontes, logo, banners) | **Feita** |
 | S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | **Feita** (falta testar com as contas reais da loja) |
 | S10 | Site: pedidos, e-mails e área do cliente | **Feita** |
-| S11 | Site: domínio próprio, SEO e entrega | Próxima |
+| S11 | Site: domínio próprio, HTTPS automático, SEO | **Feita** |

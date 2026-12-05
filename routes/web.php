@@ -101,6 +101,8 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         // Fase 2: site da loja.
         Route::get('site', [ConfiguracaoSiteController::class, 'edit'])->name('site.edit');
         Route::put('site', [ConfiguracaoSiteController::class, 'update'])->name('site.update');
+        Route::put('site/dominio', [ConfiguracaoSiteController::class, 'dominio'])->name('site.dominio');
+        Route::post('site/dominio/verificar', [ConfiguracaoSiteController::class, 'verificarDominio'])->middleware('throttle:10,1')->name('site.dominio.verificar');
         Route::get('site/pagamento', [ConfiguracaoSiteController::class, 'pagamento'])->name('site.pagamento');
         Route::put('site/pagamento', [ConfiguracaoSiteController::class, 'salvarPagamento'])->name('site.pagamento.update');
         Route::post('site/pagamento/testar', [ConfiguracaoSiteController::class, 'testarContas'])->middleware('throttle:10,1')->name('site.pagamento.testar');

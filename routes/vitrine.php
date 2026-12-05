@@ -4,6 +4,7 @@ use App\Http\Controllers\Vitrine\CheckoutController;
 use App\Http\Controllers\Vitrine\ContaController;
 use App\Http\Controllers\Vitrine\PedidoController;
 use App\Http\Controllers\Vitrine\SacolaController;
+use App\Http\Controllers\Vitrine\SeoController;
 use App\Http\Controllers\Vitrine\VitrineController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,9 @@ Route::get('/', [VitrineController::class, 'inicio'])->name('vitrine.inicio');
 Route::get('c/{slug}', [VitrineController::class, 'categoria'])->name('vitrine.categoria');
 Route::get('p/{slug}', [VitrineController::class, 'produto'])->name('vitrine.produto');
 Route::get('busca', [VitrineController::class, 'busca'])->name('vitrine.busca');
+
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('vitrine.sitemap');
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('vitrine.robots');
 
 // Sacola, checkout e pedido (RF68–RF71).
 Route::get('sacola', [SacolaController::class, 'show'])->name('vitrine.sacola');

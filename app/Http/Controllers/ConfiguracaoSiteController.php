@@ -46,6 +46,9 @@ class ConfiguracaoSiteController extends Controller
                 'estoqueSeguranca' => $loja->estoque_seguranca,
                 'reservaPixMinutos' => $loja->reserva_pix_minutos,
                 'plano' => $loja->plano->value,
+                'dominioProprio' => $loja->dominio_proprio,
+                'enderecoPadrao' => $loja->slug.'.'.config('alinhavo.site.dominio'),
+                'ipServidor' => config('alinhavo.site.ip_servidor'),
             ],
             'semFotos' => Produto::where('ativo', true)->where('exibir_no_site', true)->doesntHave('fotos')->count(),
         ]);
@@ -173,6 +176,56 @@ class ConfiguracaoSiteController extends Controller
         return back()->with('sucesso', implode(' ', $resultado));
     }
 
+    /** Domínio próprio da loja (www.minhaloja.com.br). */
+    public function dominio(Request $request, LojaAtual $lojaAtual): RedirectResponse
+    {
+        $loja = $this->loja($lojaAtual);
+        $bruto = Str::lower(trim((string) $request->input('dominio')));
+        $dominio = preg_replace(['#^https?://#', '#/.*$#', '/^www\./'], '', $bruto) ?: null;
+        $request->merge(['dominio' => $dominio]);
+
+        $request->validate([
+            'dominio' => [
+                'nullable', 'max:120',
+                'regex:/^(?=.{4,120}$)([a-z0-9](-?[a-z0-9])*\.)+[a-z]{2,}$/',
+                Rule::unique('lojas', 'dominio_proprio')->ignore($loja->id),
+                function ($atributo, $valor, $falhar) {
+                    $sites = Str::lower((string) config('alinhavo.site.dominio'));
+                    $sistema = parse_url((string) config('app.url'), PHP_URL_HOST);
+                    if ($valor && ($valor === $sistema || $valor === $sites || str_ends_with($valor, '.'.$sites))) {
+                        $falhar('Use um domínio da própria loja, como minhaloja.com.br.');
+                    }
+                },
+            ],
+        ], ['dominio.regex' => 'Digite só o domínio, como minhaloja.com.br.', 'dominio.unique' => 'Esse domínio já está em outra loja.']);
+
+        $loja->update(['dominio_proprio' => $dominio]);
+
+        return back()->with('sucesso', $dominio
+            ? "Domínio {$dominio} salvo. Agora configure o DNS como mostrado abaixo; o HTTPS é emitido no primeiro acesso."
+            : 'Domínio próprio removido: o site volta para o endereço padrão.');
+    }
+
+    /** Confere no DNS se o domínio já aponta para o servidor. */
+    public function verificarDominio(LojaAtual $lojaAtual): RedirectResponse
+    {
+        $loja = $this->loja($lojaAtual);
+        abort_if(blank($loja->dominio_proprio), 404);
+
+        $alvo = $loja->slug.'.'.config('alinhavo.site.dominio');
+        $ip = config('alinhavo.site.ip_servidor') ?: gethostbyname($alvo);
+        $resultado = [];
+
+        foreach ([$loja->dominio_proprio, 'www.'.$loja->dominio_proprio] as $nome) {
+            $registros = @dns_get_record($nome, DNS_A | DNS_CNAME) ?: [];
+            $aponta = collect($registros)->contains(fn ($r) => ($r['type'] === 'A' && $r['ip'] === $ip)
+                || ($r['type'] === 'CNAME' && rtrim(Str::lower($r['target']), '.') === $alvo));
+            $resultado[] = $nome.($aponta ? ': ok' : ': ainda não aponta para o servidor');
+        }
+
+        return back()->with('sucesso', 'DNS – '.implode(' · ', $resultado).'. Mudanças de DNS podem levar algumas horas.');
+    }
+
     public function aparencia(LojaAtual $lojaAtual): Response
     {
         $loja = $this->loja($lojaAtual);
@@ -282,7 +335,7 @@ class ConfiguracaoSiteController extends Controller
     private function validarBanner(Request $request, bool $novo): array
     {
         return $request->validate([
-            'imagem' => [$novo ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:12288', 'dimensions:min_width=1200'],
+            'imagem' => [$novo ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240', 'dimensions:min_width=1200'],
             'titulo' => ['nullable', 'string', 'max:80'],
             'subtitulo' => ['nullable', 'string', 'max:160'],
             // Só endereço do próprio site (/c/vestidos) ou http(s): nada de javascript:.

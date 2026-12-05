@@ -17,23 +17,28 @@ export function FotosProduto({ produtoId, fotos, cores }: { produtoId: number; f
     const [erro, setErro] = useState<string | null>(null);
     const [corNova, setCorNova] = useState('');
 
-    const enviar = (arquivos: FileList | null) => {
+    // Uma foto por vez: cada envio fica pequeno (limite do servidor) e o erro de uma não perde as outras.
+    const enviar = async (arquivos: FileList | null) => {
         if (!arquivos?.length) return;
         setErro(null);
-        router.post(
-            route('produtos.fotos.store', produtoId),
-            { fotos: Array.from(arquivos), cor: corNova },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onStart: () => setEnviando(true),
-                onFinish: () => {
-                    setEnviando(false);
-                    if (entrada.current) entrada.current.value = '';
-                },
-                onError: (e) => setErro(Object.values(e)[0] ?? 'Não foi possível enviar.'),
-            },
-        );
+        setEnviando(true);
+        const lista = Array.from(arquivos);
+        for (const arquivo of lista) {
+            await new Promise<void>((pronto) =>
+                router.post(
+                    route('produtos.fotos.store', produtoId),
+                    { fotos: [arquivo], cor: corNova },
+                    {
+                        forceFormData: true,
+                        preserveScroll: true,
+                        onError: (e) => setErro(`${arquivo.name}: ${Object.values(e)[0] ?? 'não foi possível enviar.'}`),
+                        onFinish: () => pronto(),
+                    },
+                ),
+            );
+        }
+        setEnviando(false);
+        if (entrada.current) entrada.current.value = '';
     };
 
     const mover = (indice: number, direcao: -1 | 1) => {

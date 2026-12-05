@@ -1,9 +1,32 @@
-{$DOMINIO} {
+{
+	# HTTPS automático também para os sites das lojas ({slug}.ALINHAVO_DOMINIO_SITES e
+	# domínios próprios). Antes de pedir o certificado, o Caddy pergunta ao sistema se
+	# o endereço é mesmo de uma loja; assim ninguém aponta um domínio qualquer para cá.
+	on_demand_tls {
+		ask http://app:8080/caddy/permitido
+	}
+}
+
+(seguranca) {
 	encode zstd gzip
-	reverse_proxy app:8080
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 	}
+}
+
+# O sistema (lojas, plataforma, página de vendas).
+{$DOMINIO} {
+	import seguranca
+	reverse_proxy app:8080
+}
+
+# Sites das lojas: qualquer outro endereço, com certificado sob demanda.
+https:// {
+	tls {
+		on_demand
+	}
+	import seguranca
+	reverse_proxy app:8080
 }

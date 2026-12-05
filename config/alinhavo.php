@@ -77,5 +77,7 @@ return [
         // "real": Mercado Pago e Melhor Envio de verdade, com as contas de cada loja.
         // "simulada": Pix, cartão e frete de mentira, para testar sem contas.
         'integracoes' => env('ALINHAVO_SITE_INTEGRACOES', 'real'),
+        // IP do servidor: aparece nas instruções de domínio próprio (registro A).
+        'ip_servidor' => env('ALINHAVO_IP_SERVIDOR'),
     ],
 ];

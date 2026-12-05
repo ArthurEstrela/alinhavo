@@ -8,6 +8,7 @@ Guia para colocar o sistema no ar numa VPS e implantar uma loja (a primeira é a
 
 - VPS com **Ubuntu 24.04**, 2 vCPU e **4 GB de RAM** já atendem as primeiras lojas (8 GB a partir de ~10 lojas). Disco de 50 GB.
 - Um domínio ou subdomínio para o sistema (ex.: `sistema.alinhavo.com.br`) com um registro **A** apontando para o IP da VPS.
+- Para os sites das lojas: um registro **A curinga** `*.lojas.alinhavo.com.br` → IP da VPS. Cada loja fica em `{slug}.lojas.alinhavo.com.br` (use esse domínio em `ALINHAVO_DOMINIO_SITES` e o IP em `ALINHAVO_IP_SERVIDOR`). O Caddy emite o HTTPS de cada site no primeiro acesso, depois de perguntar ao sistema se a loja existe (`/caddy/permitido`).
 - Instale o Docker:
 
 ```bash
@@ -81,6 +82,17 @@ Os textos ficam em `resources/legal/`. São um **rascunho**: revise com um advog
 8. **Primeira nota real pela SEFAZ:** ler o DANFE de uma nota recente. Se aparecer "Buscando na SEFAZ", o sistema tenta de novo sozinho.
 9. **Venda de teste** no Caixa, imprimir o comprovante (impressora térmica de 80 mm) e cancelar a venda (o estoque volta).
 10. **Treinamento:** vendedores (Caixa, Clientes, Estoque) e administrador (Notas, Conferência, Relatórios, Cancelamento).
+
+### Site da loja (plano Loja física + site)
+
+1. **Site › Aparência:** logo (PNG transparente), cores, fontes e banners.
+2. **Site:** textos (sobre, trocas), WhatsApp, Instagram, estoque de segurança (padrão 1) e prazo da reserva do Pix.
+3. **Produtos:** marcar "Exibir no site", enviar as fotos (a primeira é a capa) e ligar cada foto à cor. A tela Site avisa quantos produtos estão sem foto.
+4. **Site › Pagamento e entrega:** credenciais de produção do Mercado Pago (Public Key e Access Token), token do Melhor Envio (com saldo para as etiquetas), CEP de origem, embalagem padrão, retirada e frete grátis. Usar **Testar as contas**.
+5. **Endereço e telefone** completos em Configurações › Nota fiscal (vão na etiqueta como remetente).
+6. **Compra de teste** com Pix de valor baixo, gerar a etiqueta, cancelar o pedido (o valor volta pelo Mercado Pago) e conferir o estoque.
+7. Ligar **Site no ar**. Domínio próprio (opcional): Site › Domínio próprio, com CNAME do `www` para `{slug}.lojas...` e registro A do domínio para o IP do servidor.
+8. Confirmar com o contador: etiquetas saem com **declaração de conteúdo** (o sistema não emite NF-e modelo 55).
 
 ## 5. Atualizar o sistema
 

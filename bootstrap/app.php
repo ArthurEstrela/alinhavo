@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CaddyController;
 use App\Http\Middleware\DefinirLojaAtual;
 use App\Http\Middleware\ExigirAceiteTermos;
 use App\Http\Middleware\ExigirPerfil;
@@ -28,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')
                 ->domain(parse_url((string) config('app.url'), PHP_URL_HOST) ?: null)
                 ->group(base_path('routes/web.php'));
+
+            // Pergunta do Caddy antes de emitir certificado (sem sessão, em qualquer host).
+            Route::get('caddy/permitido', CaddyController::class)->middleware('throttle:120,1');
 
             Route::middleware('vitrine')->group(base_path('routes/vitrine.php'));
         },

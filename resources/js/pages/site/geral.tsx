@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { mascaraTelefone } from '@/lib/formato';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Copy, CreditCard, ExternalLink, LoaderCircle, Palette } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
@@ -21,6 +21,79 @@ interface Site {
     estoqueSeguranca: number;
     reservaPixMinutos: number;
     plano: string;
+    dominioProprio: string | null;
+    enderecoPadrao: string;
+    ipServidor: string | null;
+}
+
+function DominioProprio({ site }: { site: Site }) {
+    const { data, setData, put, processing, errors } = useForm({ dominio: site.dominioProprio ?? '' });
+    const [verificando, setVerificando] = useState(false);
+
+    return (
+        <section className="bg-card flex max-w-4xl flex-col gap-4 rounded-xl border p-6">
+            <div>
+                <h2 className="text-base font-semibold">Domínio próprio</h2>
+                <p className="text-muted-foreground text-sm">
+                    Opcional. Com um domínio da loja (como <b>minhaloja.com.br</b>), o site abre nele, com HTTPS automático. O endereço padrão
+                    continua funcionando.
+                </p>
+            </div>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    put(route('site.dominio'), { preserveScroll: true });
+                }}
+                className="flex flex-wrap items-start gap-2"
+            >
+                <div>
+                    <Input
+                        aria-label="Domínio próprio"
+                        placeholder="minhaloja.com.br"
+                        className="h-11 w-72 bg-white font-mono"
+                        value={data.dominio}
+                        onChange={(e) => setData('dominio', e.target.value)}
+                    />
+                    {errors.dominio && <p className="text-destructive mt-1 text-sm">{errors.dominio}</p>}
+                </div>
+                <Button className="h-11" disabled={processing}>
+                    {processing && <LoaderCircle className="animate-spin" />} Salvar domínio
+                </Button>
+            </form>
+            {site.dominioProprio && (
+                <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4 text-sm">
+                    <p>
+                        No painel onde o domínio foi registrado (Registro.br, por exemplo), em <b>DNS</b>, crie:
+                    </p>
+                    <ul className="list-disc pl-5">
+                        <li>
+                            <code>www.{site.dominioProprio}</code> → registro <b>CNAME</b> para <code>{site.enderecoPadrao}</code>
+                        </li>
+                        <li>
+                            <code>{site.dominioProprio}</code> → registro <b>A</b> para{' '}
+                            <code>{site.ipServidor ?? 'o IP do servidor (peça ao suporte)'}</code>
+                        </li>
+                    </ul>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="self-start"
+                        disabled={verificando}
+                        onClick={() =>
+                            router.post(
+                                route('site.dominio.verificar'),
+                                {},
+                                { preserveScroll: true, onStart: () => setVerificando(true), onFinish: () => setVerificando(false) },
+                            )
+                        }
+                    >
+                        {verificando && <LoaderCircle className="animate-spin" />} Verificar o DNS
+                    </Button>
+                </div>
+            )}
+        </section>
+    );
 }
 
 export default function SiteGeral({ site, semFotos }: { site: Site; semFotos: number }) {
@@ -224,6 +297,9 @@ export default function SiteGeral({ site, semFotos }: { site: Site; semFotos: nu
                     {processing && <LoaderCircle className="animate-spin" />} Salvar
                 </Button>
             </form>
+            <div className="px-6 pb-8 md:px-8">
+                <DominioProprio site={site} />
+            </div>
         </AppLayout>
     );
 }
