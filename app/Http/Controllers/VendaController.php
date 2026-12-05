@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Caixa\ControleCaixa;
 use App\Enums\FormaPagamento;
+use App\Fiscal\Ibpt\TributosAproximados;
 use App\Fiscal\Nfce\EmitirNfce;
 use App\Models\Cliente;
 use App\Models\Produto;
@@ -274,6 +275,10 @@ class VendaController extends Controller
             'canceladaPor' => $venda->canceladaPor?->name,
             'motivoCancelamento' => $venda->motivo_cancelamento,
             'nfce' => $venda->nota?->paraTela(),
+            // Comprovante sem NFC-e: a mesma conta (a NFC-e guarda o texto que foi na nota).
+            'tributos' => $venda->nota === null && $venda->canal !== 'site'
+                ? app(TributosAproximados::class)->daVenda($venda, $venda->loja()->firstOrFail())['texto'] ?? null
+                : null,
             'itens' => $venda->itens->map(fn (VendaItem $i) => [
                 'id' => $i->id,
                 'codigoFiscal' => $i->variacao->produto->codigoFormatado().'-'.$i->variacao_id,

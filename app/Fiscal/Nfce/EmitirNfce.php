@@ -220,6 +220,7 @@ class EmitirNfce
             'url_qrcode' => trim((string) $doc->getElementsByTagName('qrCode')->item(0)?->textContent),
             'url_consulta' => trim((string) $doc->getElementsByTagName('urlChave')->item(0)?->textContent),
             'xml' => $assinado,
+            'tributos' => $this->montar->tributos !== null ? array_intersect_key($this->montar->tributos, array_flip(['federal', 'estadual', 'municipal', 'total', 'texto'])) : null,
         ]);
     }
 }

@@ -18,6 +18,7 @@ class NotaConsumidor extends Model
     protected $fillable = [
         'venda_id', 'serie', 'numero', 'chave', 'situacao', 'tipo_emissao', 'status_sefaz', 'mensagem', 'protocolo',
         'emitida_em', 'autorizada_em', 'url_qrcode', 'url_consulta', 'xml', 'tentativas', 'cancelada_em', 'protocolo_cancelamento',
+        'tributos',
     ];
 
     protected $hidden = ['xml'];
@@ -26,6 +27,7 @@ class NotaConsumidor extends Model
     {
         return [
             'emitida_em' => 'datetime',
+            'tributos' => 'array',
             'autorizada_em' => 'datetime',
             'cancelada_em' => 'datetime',
             'tipo_emissao' => 'integer',
@@ -73,6 +75,7 @@ class NotaConsumidor extends Model
             'autorizadaEm' => $this->autorizada_em?->format('d/m/Y H:i:s'),
             'urlQrcode' => $this->url_qrcode,
             'urlConsulta' => $this->url_consulta,
+            'tributos' => $this->tributos['texto'] ?? null,
         ];
     }
 }

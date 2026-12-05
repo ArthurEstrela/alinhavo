@@ -91,6 +91,7 @@ function Danfce({ venda, loja }: { venda: VendaDetalhe; loja: Loja }) {
                     <span>{dinheiro(venda.troco)}</span>
                 </p>
             )}
+            {nfce.tributos && <p className="mt-1">{nfce.tributos}</p>}
             {linha}
             <p className="text-center font-bold">Consulte pela Chave de Acesso em</p>
             <p className="text-center break-all">{nfce.urlConsulta}</p>
@@ -187,6 +188,12 @@ function Cupom({ venda, loja }: { venda: VendaDetalhe; loja: Loja }) {
             {linha}
             {venda.cliente && <p>Cliente: {venda.cliente.nome}</p>}
             <p>Vendedor: {venda.vendedor}</p>
+            {venda.tributos && (
+                <>
+                    {linha}
+                    <p>{venda.tributos}</p>
+                </>
+            )}
             {linha}
             <p className="text-center">Não é documento fiscal.</p>
             <p className="text-center">Obrigado pela preferência!</p>

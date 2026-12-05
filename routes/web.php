@@ -140,6 +140,7 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         // RF75: NFC-e.
         Route::get('loja/fiscal', [FiscalController::class, 'edit'])->name('fiscal.edit');
         Route::put('loja/fiscal', [FiscalController::class, 'update'])->name('fiscal.update');
+        Route::post('loja/fiscal/ibpt', [FiscalController::class, 'ibpt'])->name('fiscal.ibpt');
         Route::get('nfce', [NfceController::class, 'index'])->name('nfce.index');
         Route::post('vendas/{venda}/nfce', [NfceController::class, 'emitir'])->name('nfce.emitir');
         Route::post('nfce/{nota}/transmitir', [NfceController::class, 'transmitir'])->name('nfce.transmitir');

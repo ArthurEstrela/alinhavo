@@ -3,6 +3,7 @@
 namespace App\Fiscal\Nfce;
 
 use App\Enums\FormaPagamento;
+use App\Fiscal\Ibpt\TributosAproximados;
 use App\Models\Loja;
 use App\Models\Venda;
 use App\Models\VendaItem;
@@ -31,6 +32,11 @@ class MontarNfce
     /**
      * @param  int  $tipoEmissao  1 normal, 9 contingência offline
      */
+    /** Tributos aproximados da última nota montada (null: loja sem tabela do IBPT). */
+    public ?array $tributos = null;
+
+    public function __construct(private TributosAproximados $ibpt) {}
+
     public function montar(Venda $venda, Loja $loja, int $serie, int $numero, int $tipoEmissao, CarbonInterface $emissao, ?string $justificativaContingencia = null): string
     {
         $venda->loadMissing(['itens.variacao.produto', 'pagamentos', 'cliente', 'vendedor']);
@@ -100,15 +106,15 @@ class MontarNfce
         // Desconto da venda rateado pelos itens, em centavos; o último leva a sobra.
         $subtotal = Centavos::de($venda->subtotal);
         $desconto = Centavos::de($venda->desconto);
-        $rateado = 0;
-        $itens = $venda->itens->values();
+        $bases = TributosAproximados::bases($venda);
 
-        foreach ($itens as $i => $item) {
+        // Lei 12.741: tributos aproximados pela tabela do IBPT (se a loja importou).
+        $this->tributos = $this->ibpt->calcular($loja, array_map(fn ($b) => ['ncm' => $b[0]->variacao->produto->ncm, 'base' => $b[1]], $bases));
+
+        foreach ($bases as $i => [$item, $base, $descontoItem]) {
             /** @var VendaItem $item */
             $n = $i + 1;
             $total = Centavos::de($item->total);
-            $descontoItem = $i === $itens->count() - 1 ? $desconto - $rateado : (int) floor($desconto * $total / max($subtotal, 1));
-            $rateado += $descontoItem;
 
             $variacao = $item->variacao;
             $produto = $variacao->produto;
@@ -135,7 +141,10 @@ class MontarNfce
                 'indTot' => 1,
             ]));
 
-            $nfe->tagimposto($this->std(['item' => $n]));
+            $nfe->tagimposto($this->std([
+                'item' => $n,
+                'vTotTrib' => $this->tributos !== null ? Centavos::reais($this->tributos['itens'][$i]) : null,
+            ]));
             $nfe->tagICMSSN($this->std(['item' => $n, 'orig' => 0, 'CSOSN' => $loja->nfce_csosn]));
             $nfe->tagPIS($this->std(['item' => $n, 'CST' => $loja->nfce_cst_pis_cofins, 'vBC' => '0.00', 'pPIS' => '0.0000', 'vPIS' => '0.00']));
             $nfe->tagCOFINS($this->std(['item' => $n, 'CST' => $loja->nfce_cst_pis_cofins, 'vBC' => '0.00', 'pCOFINS' => '0.0000', 'vCOFINS' => '0.00']));
@@ -146,6 +155,7 @@ class MontarNfce
             'vFCPST' => '0.00', 'vFCPSTRet' => '0.00', 'vProd' => Centavos::reais($subtotal), 'vFrete' => '0.00', 'vSeg' => '0.00',
             'vDesc' => Centavos::reais($desconto), 'vII' => '0.00', 'vIPI' => '0.00', 'vIPIDevol' => '0.00', 'vPIS' => '0.00',
             'vCOFINS' => '0.00', 'vOutro' => '0.00', 'vNF' => Centavos::reais($subtotal - $desconto),
+            'vTotTrib' => $this->tributos !== null ? Centavos::reais($this->tributos['total']) : null,
         ]));
 
         $nfe->tagtransp($this->std(['modFrete' => 9])); // sem frete
@@ -170,7 +180,10 @@ class MontarNfce
         }
 
         $nfe->taginfAdic($this->std([
-            'infCpl' => $this->texto("Venda {$venda->numeroFormatado()} - Vendedor(a): {$venda->vendedor->name}", 500),
+            'infCpl' => $this->texto(
+                ($this->tributos !== null ? $this->tributos['texto'].' | ' : '')."Venda {$venda->numeroFormatado()} - Vendedor(a): {$venda->vendedor->name}",
+                5000,
+            ),
         ]));
 
         if ($tecnico = config('alinhavo.responsavel_tecnico')) {

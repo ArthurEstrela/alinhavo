@@ -12,6 +12,7 @@ export interface NfceTela {
     autorizadaEm: string | null;
     urlQrcode: string | null;
     urlConsulta: string | null;
+    tributos: string | null;
 }
 
 export interface VendaDetalhe {
@@ -32,6 +33,8 @@ export interface VendaDetalhe {
     canceladaPor: string | null;
     motivoCancelamento: string | null;
     nfce: NfceTela | null;
+    /** Lei 12.741: texto dos tributos aproximados (null sem tabela do IBPT). */
+    tributos: string | null;
     itens: {
         id: number;
         codigoFiscal: string;

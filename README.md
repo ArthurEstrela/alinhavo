@@ -216,6 +216,11 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Resumo do caixa para imprimir na bobina de 80 mm (com linha para assinatura). **Caixas** no menu do administrador: histórico com sobra/falta de cada fechamento.
 - `LojaFactory` cria lojas **sem** controle de caixa para os testes venderem direto; use `->comCaixa()` para testá-lo.
 
+**Tributos aproximados – Lei 12.741** (2.5, `App\Fiscal\Ibpt`).
+- A loja baixa o CSV do IBPT do seu estado em deolhonoimposto.ibpt.org.br e envia em Configurações › Nota fiscal. Só as linhas de mercadoria (NCM) entram; a tabela nova substitui a anterior. Tabela de outra UF é recusada.
+- Valor por item = (valor já com o desconto da venda) × (federal nacional + estadual + municipal)%. Na NFC-e vai em `vTotTrib` por item e no total, e o texto ("Tributos aproximados: R$ x federal, R$ y estadual e R$ z municipal. Fonte: IBPT …") em `infCpl`, no DANFCE e no comprovante.
+- A tela mostra a versão, a vigência (avisa quando vence) e os NCMs dos produtos que não estão na tabela (o tributo sai zerado neles). Sem tabela, nada muda.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -253,4 +258,4 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | 2.5a | Integração contínua no GitHub (lint + testes em SQLite e PostgreSQL) | **Feita** |
 | 2.5b | Troca no balcão com vale-troca | **Feita** |
 | 2.5c | Controle de caixa: abertura, sangria, suprimento, fechamento | **Feita** |
-| 2.5d | Tributos aproximados no cupom (Lei 12.741, tabela IBPT) | A fazer |
+| 2.5d | Tributos aproximados no cupom (Lei 12.741, tabela IBPT) | **Feita** (confirmar com o contador) |

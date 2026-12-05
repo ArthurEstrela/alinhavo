@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Fiscal\Ibpt\ImportarTabelaIbpt;
+use App\Fiscal\Ibpt\TabelaIbptInvalida;
 use App\Fiscal\Nfce\RequisitosNfce;
 use App\Fiscal\Sefaz\FabricaSefaz;
+use App\Models\IbptAliquota;
+use App\Models\Loja;
 use App\Models\NotaConsumidor;
+use App\Models\Produto;
 use App\Support\Documento;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +53,7 @@ class FiscalController extends Controller
                 'ambiente' => $loja->ambiente_sefaz,
             ],
             'faltas' => $requisitos->daLoja($loja),
+            'ibpt' => $this->situacaoIbpt($loja),
             'simulada' => $fabrica->simulada(),
         ]);
     }
@@ -112,5 +118,45 @@ class FiscalController extends Controller
         $loja->save();
 
         return back()->with('sucesso', $loja->nfce_ativa ? 'Dados fiscais salvos. A NFC-e sai em toda venda do caixa.' : 'Dados fiscais salvos.');
+    }
+
+    /** Lei 12.741: importa a tabela do IBPT do estado da loja. */
+    public function ibpt(Request $request, ImportarTabelaIbpt $importar): RedirectResponse
+    {
+        $request->validate(['arquivo' => ['required', 'file', 'max:20480']], [], ['arquivo' => 'tabela do IBPT']);
+        $arquivo = $request->file('arquivo');
+
+        try {
+            $linhas = $importar->executar($request->user()->loja, (string) file_get_contents($arquivo->getRealPath()), $arquivo->getClientOriginalName());
+        } catch (TabelaIbptInvalida $e) {
+            return back()->withErrors(['arquivo' => $e->getMessage()]);
+        }
+
+        return back()->with('sucesso', 'Tabela do IBPT importada: '.number_format($linhas, 0, ',', '.').' NCMs.');
+    }
+
+    /** @return array<string, mixed>|null */
+    private function situacaoIbpt(Loja $loja): ?array
+    {
+        if ($loja->ibpt_importada_em === null) {
+            return null;
+        }
+
+        // NCMs dos produtos ativos que não estão na tabela (o tributo sai zerado neles).
+        $semAliquota = Produto::query()->where('ativo', true)->whereNotNull('ncm')
+            ->whereNotIn('ncm', IbptAliquota::query()->select('ncm'))
+            ->distinct()->orderBy('ncm')->pluck('ncm');
+
+        return [
+            'versao' => $loja->ibpt_versao,
+            'fonte' => trim($loja->ibpt_fonte.' '.$loja->ibpt_chave),
+            'vigenciaInicio' => $loja->ibpt_vigencia_inicio?->format('d/m/Y'),
+            'vigenciaFim' => $loja->ibpt_vigencia_fim?->format('d/m/Y'),
+            'vencida' => $loja->ibpt_vigencia_fim !== null && $loja->ibpt_vigencia_fim->lt(today()),
+            'importadaEm' => $loja->ibpt_importada_em->format('d/m/Y H:i'),
+            'ncms' => IbptAliquota::query()->count(),
+            'semAliquota' => $semAliquota->take(20)->values(),
+            'totalSemAliquota' => $semAliquota->count(),
+        ];
     }
 }

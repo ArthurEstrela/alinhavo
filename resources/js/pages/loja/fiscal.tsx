@@ -8,6 +8,84 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { AlertTriangle, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
+interface Ibpt {
+    versao: string | null;
+    fonte: string;
+    vigenciaInicio: string | null;
+    vigenciaFim: string | null;
+    vencida: boolean;
+    importadaEm: string;
+    ncms: number;
+    semAliquota: string[];
+    totalSemAliquota: number;
+}
+
+/** Lei 12.741: tabela do IBPT para os tributos aproximados no cupom. */
+function TabelaIbpt({ ibpt, uf }: { ibpt: Ibpt | null; uf: string | null }) {
+    const { data, setData, post, processing, errors, reset } = useForm<{ arquivo: File | null }>({ arquivo: null });
+
+    const enviar: FormEventHandler = (e) => {
+        e.preventDefault();
+        post(route('fiscal.ibpt'), { forceFormData: true, preserveScroll: true, onSuccess: () => reset() });
+    };
+
+    return (
+        <section className="bg-card flex max-w-4xl flex-col gap-4 rounded-xl border p-6 text-sm">
+            <div>
+                <h2 className="text-base font-semibold">Tributos aproximados (Lei 12.741)</h2>
+                <p className="text-muted-foreground">
+                    A lei manda mostrar no cupom quanto do preço é imposto. O valor sai da tabela do IBPT: cadastre a loja em{' '}
+                    <a href="https://deolhonoimposto.ibpt.org.br" target="_blank" rel="noreferrer" className="font-semibold underline">
+                        deolhonoimposto.ibpt.org.br
+                    </a>
+                    , baixe o arquivo CSV {uf ? `de ${uf}` : 'do seu estado'} e envie aqui. A tabela muda a cada seis meses, mais ou menos.
+                </p>
+            </div>
+
+            {ibpt === null ? (
+                <p className="flex items-center gap-2 rounded-lg bg-[#fbefd9] px-4 py-3 font-medium text-[#7a4b06]">
+                    <AlertTriangle className="size-4" /> Sem tabela: os cupons e a NFC-e saem sem os tributos aproximados.
+                </p>
+            ) : (
+                <div
+                    className={`flex flex-col gap-1 rounded-lg px-4 py-3 ${ibpt.vencida ? 'bg-[#fbefd9] text-[#7a4b06]' : 'bg-[#e3efe5] text-[#22552f]'}`}
+                >
+                    <p className="flex items-center gap-2 font-medium">
+                        {ibpt.vencida ? <AlertTriangle className="size-4" /> : <CheckCircle2 className="size-4" />}
+                        Versão {ibpt.versao} · {ibpt.ncms.toLocaleString('pt-BR')} NCMs · vale de {ibpt.vigenciaInicio} a {ibpt.vigenciaFim}
+                        {ibpt.vencida && ' — vencida: baixe a nova'}
+                    </p>
+                    <p className="text-xs">
+                        Enviada em {ibpt.importadaEm} · fonte {ibpt.fonte}
+                    </p>
+                </div>
+            )}
+
+            {ibpt && ibpt.totalSemAliquota > 0 && (
+                <p className="text-muted-foreground">
+                    {ibpt.totalSemAliquota} {ibpt.totalSemAliquota === 1 ? 'NCM dos seus produtos não está' : 'NCMs dos seus produtos não estão'} na
+                    tabela (o tributo sai zerado neles): <span className="font-mono">{ibpt.semAliquota.join(', ')}</span>
+                    {ibpt.totalSemAliquota > ibpt.semAliquota.length && '…'}. Confira o NCM no cadastro do produto.
+                </p>
+            )}
+
+            <form onSubmit={enviar} className="flex flex-wrap items-center gap-3">
+                <Input
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="max-w-sm bg-white"
+                    onChange={(e) => setData('arquivo', e.target.files?.[0] ?? null)}
+                    aria-label="Arquivo da tabela do IBPT"
+                />
+                <Button type="submit" variant="outline" disabled={processing || !data.arquivo}>
+                    {processing && <LoaderCircle className="animate-spin" />} {ibpt ? 'Trocar a tabela' : 'Enviar a tabela'}
+                </Button>
+                {errors.arquivo && <p className="text-destructive w-full">{errors.arquivo}</p>}
+            </form>
+        </section>
+    );
+}
+
 interface Loja {
     razaoSocial: string | null;
     cnpj: string | null;
@@ -42,7 +120,7 @@ const mascaraCep = (v: string) =>
         .replace(/^(\d{5})(\d)/, '$1-$2');
 const select = `${classeCampo} w-full rounded-md border px-3 text-sm`;
 
-export default function Fiscal({ loja, faltas, simulada }: { loja: Loja; faltas: string[]; simulada: boolean }) {
+export default function Fiscal({ loja, faltas, simulada, ibpt }: { loja: Loja; faltas: string[]; simulada: boolean; ibpt: Ibpt | null }) {
     const { data, setData, put, processing, errors } = useForm({
         razao_social: loja.razaoSocial ?? '',
         inscricao_estadual: loja.inscricaoEstadual ?? '',
@@ -296,6 +374,9 @@ export default function Fiscal({ loja, faltas, simulada }: { loja: Loja; faltas:
                     {processing && <LoaderCircle className="animate-spin" />} Salvar
                 </Button>
             </form>
+            <div className="px-6 pb-8 md:px-8">
+                <TabelaIbpt ibpt={ibpt} uf={loja.uf} />
+            </div>
         </AppLayout>
     );
 }
