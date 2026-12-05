@@ -19,4 +19,41 @@ return [
         'email' => env('ALINHAVO_RESP_TEC_EMAIL'),
         'fone' => env('ALINHAVO_RESP_TEC_FONE'),
     ],
+
+    /*
+    | Mensalidade das lojas (RF65).
+    |  - gateway "manual": a fatura mostra a chave Pix abaixo e o operador marca como paga no painel.
+    |  - gateway "asaas": cada fatura vira uma cobrança no Asaas (Pix, boleto ou cartão) e o pagamento
+    |    chega sozinho pelo webhook /webhooks/asaas.
+    */
+    'cobranca' => [
+        'gateway' => env('ALINHAVO_COBRANCA', 'manual'),
+        'dias_antes' => (int) env('ALINHAVO_COBRANCA_DIAS_ANTES', 10), // a fatura aparece X dias antes do vencimento
+        'carencia' => (int) env('ALINHAVO_COBRANCA_CARENCIA', 10), // dias depois do vencimento até suspender
+        'teste_dias' => (int) env('ALINHAVO_TESTE_DIAS', 14),
+        'precos' => [
+            'loja_fisica' => (float) env('ALINHAVO_PRECO_LOJA_FISICA', 199),
+            'loja_fisica_site' => (float) env('ALINHAVO_PRECO_LOJA_FISICA_SITE', 349),
+        ],
+        'pix_chave' => env('ALINHAVO_PIX_CHAVE'),
+        'pix_favorecido' => env('ALINHAVO_PIX_FAVORECIDO'),
+        'contato' => env('ALINHAVO_CONTATO_FINANCEIRO'),
+        'asaas' => [
+            'url' => env('ASAAS_URL', 'https://api-sandbox.asaas.com/v3'),
+            'chave' => env('ASAAS_API_KEY'),
+            'token_webhook' => env('ASAAS_WEBHOOK_TOKEN'),
+        ],
+    ],
+
+    /*
+    | Termos de Uso e Política de Privacidade (resources/legal). Ao mudar o texto,
+    | mude a versão: os administradores aceitam de novo no próximo acesso.
+    */
+    'termos' => [
+        'versao' => env('ALINHAVO_TERMOS_VERSAO', '2026-12-05'),
+        'empresa' => env('ALINHAVO_EMPRESA_NOME'),
+        'cnpj' => env('ALINHAVO_EMPRESA_CNPJ'),
+        'email' => env('ALINHAVO_EMPRESA_EMAIL'),
+        'foro' => env('ALINHAVO_FORO'),
+    ],
 ];

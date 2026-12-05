@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Cobranca\Cobranca;
 use App\Enums\Perfil;
 use App\Enums\Plano;
 use App\Estoque\RegistrarEntrada;
@@ -36,6 +37,7 @@ class DatabaseSeeder extends Seeder
             'nome' => 'M Diniz Multimarcas',
             'slug' => 'm-diniz-multimarcas',
             'plano' => Plano::LojaFisicaESite,
+            'termos_versao' => config('alinhavo.termos.versao'),
             // Dados fiscais FICTÍCIOS (CNPJ e IE de exemplo) para demonstrar a NFC-e na SEFAZ simulada.
             'razao_social' => 'M DINIZ MULTIMARCAS LTDA',
             'cnpj' => '98765432000198',
@@ -74,6 +76,7 @@ class DatabaseSeeder extends Seeder
             $this->estoqueDeExemplo($mdiniz, $admin);
             $this->vendasDeExemplo($admin, $juliana);
         });
+        $this->mensalidadeDeExemplo($mdiniz);
 
         $outra = Loja::create([
             'nome' => 'Loja Exemplo',
@@ -214,5 +217,17 @@ class DatabaseSeeder extends Seeder
             app(CancelarVenda::class)->executar($ultima, $admin, 'Cliente desistiu (exemplo)');
         }
         Carbon::setTestNow();
+    }
+
+    /** Mensalidade de exemplo: as anteriores pagas e a mais nova vencendo em 3 dias (aparece a faixa). */
+    private function mensalidadeDeExemplo(Loja $loja): void
+    {
+        $cobranca = app(Cobranca::class);
+        $vencimento = now()->startOfDay()->addDays(3);
+        $assinatura = $cobranca->criarAssinatura($loja, 350, min($vencimento->day, 28), now()->subMonthNoOverflow()->startOfMonth());
+
+        $cobranca->gerarFaturas($assinatura);
+        $assinatura->faturas()->reorder('vencimento')->get()->slice(0, -1)
+            ->each(fn ($f) => $cobranca->registrarPagamento($f, $f->vencimento->copy()->subDays(2), 'Pix'));
     }
 }

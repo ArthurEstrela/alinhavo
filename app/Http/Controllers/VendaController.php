@@ -91,7 +91,7 @@ class VendaController extends Controller
 
         $cpf = preg_replace('/\D/', '', $termo);
 
-        return response()->json(Cliente::query()
+        return response()->json(Cliente::query()->identificados()
             ->where(fn (Builder $q) => $q->whereLike('nome', "%{$termo}%")
                 ->when(strlen($cpf) >= 3, fn (Builder $c) => $c->orWhereLike('cpf', "{$cpf}%")))
             ->orderBy('nome')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Cobranca\Cobranca;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,10 @@ class HandleInertiaRequests extends Middleware
                     'nome' => $usuario->loja->nome,
                 ] : null,
             ],
+            // Faixa da mensalidade (vencendo ou vencida), só para administradores da loja.
+            'avisoCobranca' => fn () => $usuario?->eAdministrador() && ! $request->is('plataforma*')
+                ? app(Cobranca::class)->avisoParaLoja($usuario->loja)
+                : null,
             'operador' => fn () => $request->is('plataforma*') && ($o = $request->user('plataforma'))
                 ? ['nome' => $o->nome, 'email' => $o->email]
                 : null,

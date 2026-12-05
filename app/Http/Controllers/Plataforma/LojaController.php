@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Plataforma;
 
 use App\Enums\Plano;
 use App\Http\Controllers\Controller;
+use App\Models\Assinatura;
 use App\Models\EventoPlataforma;
+use App\Models\Fatura;
 use App\Models\Loja;
 use App\Models\User;
 use App\Plataforma\NovaLoja;
@@ -58,6 +60,10 @@ class LojaController extends Controller
             ->where('created_at', '>=', now()->subDays(30))
             ->groupBy('loja_id')
             ->get()->keyBy('loja_id');
+        $atrasos = DB::table('faturas')->selectRaw('loja_id, min(vencimento) as vencimento')
+            ->whereIn('loja_id', $ids)->where('situacao', 'aberta')->where('vencimento', '<', now()->startOfDay())
+            ->groupBy('loja_id')->pluck('vencimento', 'loja_id');
+        $assinaturas = Assinatura::whereIn('loja_id', $ids)->get()->keyBy('loja_id');
         $acessos = DB::table('users')->selectRaw('loja_id, max(ultimo_acesso_em) as ultimo')
             ->whereIn('loja_id', $ids)->groupBy('loja_id')->pluck('ultimo', 'loja_id');
 
@@ -66,6 +72,7 @@ class LojaController extends Controller
             'usuarios' => $l->usuarios_count,
             'vendas30' => (int) ($vendas[$l->id]->quantidade ?? 0),
             'valor30' => (float) ($vendas[$l->id]->valor ?? 0),
+            'cobranca' => $this->rotuloCobranca($assinaturas->get($l->id), $atrasos->get($l->id)),
             'ultimoAcesso' => $acessos->get($l->id) ? Carbon::parse($acessos->get($l->id))->format('d/m/Y H:i') : null,
         ]);
 
@@ -83,7 +90,12 @@ class LojaController extends Controller
     public function create(): Response
     {
         return Inertia::render('plataforma/lojas/create', [
-            'planos' => array_map(fn (Plano $p) => ['valor' => $p->value, 'rotulo' => $p->rotulo()], Plano::cases()),
+            'planos' => array_map(fn (Plano $p) => [
+                'valor' => $p->value,
+                'rotulo' => $p->rotulo(),
+                'preco' => (float) config("alinhavo.cobranca.precos.{$p->value}"),
+            ], Plano::cases()),
+            'inicioPadrao' => now()->addDays(config('alinhavo.cobranca.teste_dias'))->toDateString(),
         ]);
     }
 
@@ -96,7 +108,7 @@ class LojaController extends Controller
 
     public function show(Loja $loja): Response
     {
-        $loja->load(['usuarios' => fn ($q) => $q->orderByDesc('perfil')->orderBy('name'), 'eventos.operador']);
+        $loja->load(['assinatura', 'usuarios' => fn ($q) => $q->orderByDesc('perfil')->orderBy('name'), 'eventos.operador']);
         $certificado = DB::table('certificados')->where('loja_id', $loja->id)->first(['titular', 'valido_ate']);
         $conta = fn (string $tabela, ?callable $filtro = null) => tap(DB::table($tabela)->where('loja_id', $loja->id), fn ($q) => $filtro && $filtro($q))->count();
 
@@ -122,6 +134,20 @@ class LojaController extends Controller
                 'vendas30' => $conta('vendas', fn ($q) => $q->where('situacao', 'concluida')->where('created_at', '>=', now()->subDays(30))),
                 'notasEntrada' => $conta('notas_entrada'),
                 'nfce' => $conta('notas_consumidor', fn ($q) => $q->where('situacao', 'autorizada')),
+            ],
+            'assinatura' => $loja->assinatura ? [
+                'valorMensal' => (float) $loja->assinatura->valor_mensal,
+                'diaVencimento' => $loja->assinatura->dia_vencimento,
+                'inicioCobranca' => $loja->assinatura->inicio_cobranca->toDateString(),
+                'situacao' => $loja->assinatura->situacao,
+                'gratisAte' => $loja->assinatura->gratisAte()?->format('d/m/Y'),
+            ] : null,
+            'faturas' => Fatura::where('loja_id', $loja->id)->orderByDesc('vencimento')->limit(24)->get()->map->paraTela(),
+            'cobranca' => [
+                'gateway' => config('alinhavo.cobranca.gateway'),
+                'carencia' => config('alinhavo.cobranca.carencia'),
+                'precoPlano' => (float) config('alinhavo.cobranca.precos.'.$loja->plano->value),
+                'suspensaPorCobranca' => $loja->suspensa_por === 'cobranca',
             ],
             'usuarios' => $loja->usuarios->map(fn (User $u) => [
                 'id' => $u->id,
@@ -170,6 +196,26 @@ class LojaController extends Controller
         EventoPlataforma::registrar($loja, 'senha redefinida', "Para {$alvo->email}", $request->user('plataforma'));
 
         return back()->with('sucesso', "Senha de {$alvo->name} trocada. Passe para a pessoa por um canal seguro.");
+    }
+
+    private function rotuloCobranca(?Assinatura $assinatura, ?string $vencidaDesde): array
+    {
+        if ($assinatura === null) {
+            return ['tipo' => 'sem', 'rotulo' => 'Sem mensalidade'];
+        }
+        if ($assinatura->situacao === 'cancelada') {
+            return ['tipo' => 'sem', 'rotulo' => 'Cancelada'];
+        }
+        if ($vencidaDesde !== null) {
+            $dias = (int) Carbon::parse($vencidaDesde)->diffInDays(now()->startOfDay());
+
+            return ['tipo' => 'atraso', 'rotulo' => $dias === 1 ? 'Vencida há 1 dia' : "Vencida há {$dias} dias"];
+        }
+        if ($gratis = $assinatura->gratisAte()) {
+            return ['tipo' => 'teste', 'rotulo' => 'Grátis até '.$gratis->format('d/m')];
+        }
+
+        return ['tipo' => 'ok', 'rotulo' => 'Em dia'];
     }
 
     /**

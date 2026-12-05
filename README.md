@@ -152,6 +152,18 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Tudo fica registrado em `eventos_plataforma` (o histórico na tela da loja).
 - Middlewares da loja usam sempre `$request->user('web')`: nas rotas da plataforma o guard padrão vira `plataforma`.
 
+**Mensalidade** (`App\Cobranca`, RF65).
+- `assinaturas` (valor, dia de vencimento 1–28, data da primeira cobrança; antes dela é grátis) e `faturas` (uma por mês, `referencia` 2027-04).
+- `Cobranca::processar()` (comando `alinhavo:cobrancas`, todo dia às 07:10): gera a fatura X dias antes do vencimento (`ALINHAVO_COBRANCA_DIAS_ANTES`), cria a cobrança no gateway, manda e-mail aos administradores (criada, vence hoje, vencida, 3 dias antes de suspender, suspensa, paga) e suspende quem passou da carência (`ALINHAVO_COBRANCA_CARENCIA`). Cada aviso sai uma vez só (`faturas.avisos`).
+- Suspensão por cobrança (`lojas.suspensa_por = cobranca`) volta sozinha quando a fatura é paga ou cancelada. Suspensão do operador não.
+- Gateway (`GatewayCobranca`): `manual` (chave Pix na tela, operador marca como paga) ou `asaas` (cliente + cobrança "UNDEFINED"; webhook `/webhooks/asaas` autenticado pelo cabeçalho `asaas-access-token`, eventos repetidos ignorados por `eventos_gateway`). Se o Asaas falhar, a fatura fica com a mensagem e a rotina tenta de novo no dia seguinte.
+- A loja vê tudo em **Configurações › Assinatura** e uma faixa no topo (só administradores) quando a fatura vence em 5 dias ou já venceu.
+
+**Termos e LGPD.**
+- Textos em `resources/legal/*.md` (**rascunho, revisar com advogado**), públicos em `/termos` e `/privacidade`. O administrador aceita a versão atual em nome da loja antes de usar o sistema (`ExigirAceiteTermos`); vendedores não são bloqueados. O aceite fica em `aceites_termos` (quem, IP, navegador).
+- Ficha do cliente (administrador): **baixar cópia dos dados** (JSON com compras) e **excluir dados pessoais** (anonimiza: as vendas ficam, sem identificação; o CPF continua no XML da NFC-e por obrigação fiscal).
+- **Configurações › Exportar dados**: .zip com produtos, clientes, fornecedores, vendas e itens em CSV (Excel brasileiro) e os XML das NFC-e e das notas de entrada.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -180,5 +192,5 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S7 | Relatórios, painel do dia, histórico do cliente, carga por planilha, produção em Docker | **Feita** (falta a VPS e a implantação na loja) |
 | 1.5a | NFC-e: emissão no caixa, contingência, cancelamento, DANFCE, configuração fiscal | **Feita** (falta testar com certificado real em homologação) |
 | 1.5b | Painel da plataforma: cadastro, suspensão e reativação de lojas | **Feita** |
-| 1.5c | Cobrança recorrente, termos de uso, LGPD | Próxima |
-| 1.5d | Página de vendas do Alinhavo | A fazer |
+| 1.5c | Cobrança recorrente, termos de uso, LGPD | **Feita** (falta revisar os textos com advogado e testar o Asaas no sandbox) |
+| 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | Próxima |

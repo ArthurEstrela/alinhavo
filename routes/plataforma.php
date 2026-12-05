@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Plataforma\CobrancaController;
 use App\Http\Controllers\Plataforma\EntradaController;
 use App\Http\Controllers\Plataforma\LojaController;
 use Illuminate\Support\Facades\Route;
@@ -22,5 +23,11 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
         Route::post('lojas/{loja}/suspender', [LojaController::class, 'suspender'])->name('lojas.suspender');
         Route::post('lojas/{loja}/reativar', [LojaController::class, 'reativar'])->name('lojas.reativar');
         Route::put('lojas/{loja}/usuarios/{usuario}/senha', [LojaController::class, 'senhaUsuario'])->name('lojas.usuarios.senha');
+
+        Route::put('lojas/{loja}/assinatura', [CobrancaController::class, 'assinatura'])->name('lojas.assinatura');
+        Route::post('lojas/{loja}/faturas', [CobrancaController::class, 'gerar'])->name('lojas.faturas.gerar');
+        Route::post('faturas/{fatura}/pagar', [CobrancaController::class, 'pagar'])->name('faturas.pagar');
+        Route::post('faturas/{fatura}/cancelar', [CobrancaController::class, 'cancelar'])->name('faturas.cancelar');
+        Route::post('faturas/{fatura}/reemitir', [CobrancaController::class, 'reemitir'])->name('faturas.reemitir');
     });
 });

@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { dinheiro, mascaraCpf, mascaraTelefone } from '@/lib/formato';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { type FormEventHandler } from 'react';
+import { type SharedData } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Download, LoaderCircle, ShieldCheck, UserX } from 'lucide-react';
+import { type FormEventHandler, useState } from 'react';
 import { type Cliente } from './index';
 
 interface Historico {
@@ -68,8 +69,71 @@ function HistoricoCompras({ historico }: { historico: Historico }) {
     );
 }
 
+/** LGPD: o cliente pode pedir cópia dos dados ou a exclusão (só administrador). */
+function DadosPessoais({ cliente }: { cliente: Cliente }) {
+    const [excluindo, setExcluindo] = useState(false);
+    const form = useForm({ confirmacao: '' });
+
+    return (
+        <section className="bg-card flex max-w-3xl flex-col gap-3 rounded-xl border p-6">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4" /> Dados pessoais (LGPD)
+            </h2>
+            <p className="text-muted-foreground text-sm">
+                Se o cliente pedir, baixe a cópia do que a loja guarda sobre ele ou exclua os dados pessoais.
+            </p>
+            <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline">
+                    <a href={route('clientes.dados', cliente.id)}>
+                        <Download /> Baixar cópia dos dados
+                    </a>
+                </Button>
+                {!excluindo && (
+                    <Button variant="outline" onClick={() => setExcluindo(true)}>
+                        <UserX /> Excluir dados pessoais
+                    </Button>
+                )}
+            </div>
+            {excluindo && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.delete(route('clientes.anonimizar', cliente.id));
+                    }}
+                    className="flex flex-col gap-3 rounded-lg border border-[#e7c4bb] bg-[#fbf1ee] p-4 text-sm"
+                >
+                    <p>
+                        Nome, CPF, telefone e e-mail de <b>{cliente.nome}</b> serão apagados de vez. As compras continuam nos relatórios, sem
+                        identificação. O CPF que já saiu em nota fiscal continua no XML da nota, porque a lei fiscal exige.{' '}
+                        <b>Não dá para desfazer.</b>
+                    </p>
+                    <label className="flex flex-col gap-1.5">
+                        Digite <b>EXCLUIR</b> para confirmar
+                        <Input
+                            autoFocus
+                            className="h-10 max-w-48 bg-white"
+                            value={form.data.confirmacao}
+                            onChange={(e) => form.setData('confirmacao', e.target.value.toUpperCase())}
+                        />
+                    </label>
+                    {form.errors.confirmacao && <p className="text-destructive">{form.errors.confirmacao}</p>}
+                    <div className="flex gap-2">
+                        <Button variant="destructive" disabled={form.processing || form.data.confirmacao !== 'EXCLUIR'}>
+                            Excluir os dados
+                        </Button>
+                        <Button type="button" variant="ghost" onClick={() => setExcluindo(false)}>
+                            Cancelar
+                        </Button>
+                    </div>
+                </form>
+            )}
+        </section>
+    );
+}
+
 export default function ClienteForm({ cliente, historico }: { cliente: Cliente | null; historico?: Historico }) {
     const editando = cliente !== null;
+    const { auth } = usePage<SharedData>().props;
     const { data, setData, post, put, processing, errors } = useForm({
         nome: cliente?.nome ?? '',
         cpf: cliente?.cpf ?? '',
@@ -149,6 +213,7 @@ export default function ClienteForm({ cliente, historico }: { cliente: Cliente |
                 </form>
 
                 {historico && <HistoricoCompras historico={historico} />}
+                {editando && auth.user.eAdministrador && !cliente.anonimizado && <DadosPessoais cliente={cliente} />}
             </div>
         </AppLayout>
     );

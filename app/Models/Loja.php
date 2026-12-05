@@ -28,6 +28,8 @@ class Loja extends Model
         'ativa',
         'suspensa_em',
         'motivo_suspensao',
+        'suspensa_por',
+        'termos_versao',
         'margem_padrao',
         'estoque_minimo_padrao',
         'uf',
@@ -59,6 +61,11 @@ class Loja extends Model
             'nfce_csc' => 'encrypted',
             'nfce_prazo_cancelamento' => 'integer',
         ];
+    }
+
+    public function assinatura(): HasOne
+    {
+        return $this->hasOne(Assinatura::class);
     }
 
     public function eventos(): HasMany

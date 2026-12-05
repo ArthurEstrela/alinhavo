@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -102,6 +102,16 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     Dois perfis de acesso: <b>Administrador</b> (acesso total) e <b>Vendedor</b> (vendas, pagamentos e clientes).
                 </p>
             </form>
+
+            <p className="text-muted-foreground text-center text-xs">
+                <Link href={route('termos')} className="underline">
+                    Termos de Uso
+                </Link>{' '}
+                ·{' '}
+                <Link href={route('privacidade')} className="underline">
+                    Política de Privacidade
+                </Link>
+            </p>
         </AuthLayout>
     );
 }

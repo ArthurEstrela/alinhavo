@@ -8,3 +8,6 @@ Schedule::command('alinhavo:consultar-sefaz')->everyTenMinutes()->withoutOverlap
 
 // NFC-e emitidas em contingência (SEFAZ fora do ar): transmitir assim que voltar (RF75).
 Schedule::command('alinhavo:transmitir-nfce')->everyFiveMinutes()->withoutOverlapping();
+
+// Mensalidade das lojas (RF65): faturas, avisos e suspensão por atraso. Uma vez por dia, de manhã.
+Schedule::command('alinhavo:cobrancas')->dailyAt('07:10')->timezone('America/Sao_Paulo')->withoutOverlapping();

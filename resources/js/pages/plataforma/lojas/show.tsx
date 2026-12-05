@@ -1,7 +1,9 @@
 import { AvisoSucesso, Cabecalho, Tabela, Td, Th } from '@/components/pagina';
+import { type AssinaturaPlataforma, CobrancaDaLoja } from '@/components/plataforma-cobranca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PlataformaLayout from '@/layouts/plataforma-layout';
+import { type FaturaTela } from '@/lib/fatura';
 import { useForm } from '@inertiajs/react';
 import { KeyRound, LoaderCircle, PauseCircle, PlayCircle } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
@@ -100,8 +102,14 @@ export default function LojaPlataforma({
     numeros,
     usuarios,
     eventos,
+    assinatura,
+    faturas,
+    cobranca,
 }: {
     loja: Loja;
+    assinatura: AssinaturaPlataforma | null;
+    faturas: FaturaTela[];
+    cobranca: { gateway: string; carencia: number; precoPlano: number; suspensaPorCobranca: boolean };
     numeros: Record<'produtos' | 'clientes' | 'vendas30' | 'notasEntrada' | 'nfce', number>;
     usuarios: Usuario[];
     eventos: Evento[];
@@ -215,6 +223,8 @@ export default function LojaPlataforma({
                 </dl>
             </section>
 
+            <CobrancaDaLoja loja={loja.id} assinatura={assinatura} faturas={faturas} cobranca={cobranca} />
+
             <section className="flex flex-col gap-3">
                 <h2 className="text-base font-semibold">Usuários</h2>
                 <Tabela minimo={760}>
@@ -251,7 +261,7 @@ export default function LojaPlataforma({
                     {eventos.map((e) => (
                         <li key={e.id} className="flex flex-wrap justify-between gap-2 px-5 py-3">
                             <span>
-                                <b className="capitalize">{e.acao}</b>
+                                <b>{e.acao.charAt(0).toUpperCase() + e.acao.slice(1)}</b>
                                 {e.detalhe && <span className="text-muted-foreground"> · {e.detalhe}</span>}
                             </span>
                             <span className="text-muted-foreground text-xs">

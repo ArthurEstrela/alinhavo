@@ -11,6 +11,7 @@ export interface Cliente {
     telefone: string;
     email: string | null;
     desde: string | null;
+    anonimizado?: boolean;
 }
 
 export default function ClientesIndex({ clientes, filtros }: { clientes: Paginado<Cliente>; filtros: { busca: string } }) {

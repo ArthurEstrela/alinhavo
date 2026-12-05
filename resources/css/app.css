@@ -241,3 +241,48 @@
 .font-serif {
     font-variant-numeric: lining-nums;
 }
+
+/* Termos de Uso e Política de Privacidade (HTML gerado do Markdown). */
+.texto-legal {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+.texto-legal h1 {
+    font-family: var(--font-serif);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+}
+.texto-legal h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.5rem;
+}
+.texto-legal p,
+.texto-legal ul,
+.texto-legal table {
+    margin: 0.625rem 0;
+}
+.texto-legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+}
+.texto-legal li + li {
+    margin-top: 0.25rem;
+}
+.texto-legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+.texto-legal th,
+.texto-legal td {
+    border: 1px solid var(--border);
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+    vertical-align: top;
+}
+.texto-legal th {
+    background: var(--muted);
+}

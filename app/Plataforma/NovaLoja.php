@@ -2,6 +2,7 @@
 
 namespace App\Plataforma;
 
+use App\Cobranca\Cobranca;
 use App\Enums\Perfil;
 use App\Enums\Plano;
 use App\Models\Categoria;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Rules\Cnpj;
 use App\Support\Documento;
 use App\Support\LojaAtual;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -33,7 +35,7 @@ class NovaLoja
         ['Acessórios', null],
     ];
 
-    public function __construct(private LojaAtual $lojaAtual) {}
+    public function __construct(private LojaAtual $lojaAtual, private Cobranca $cobranca) {}
 
     /**
      * @return array<string, mixed>
@@ -48,6 +50,9 @@ class NovaLoja
             'admin_email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'admin_senha' => ['required', 'string', 'min:8', 'max:255'],
             'categorias_moda' => ['boolean'],
+            'valor_mensal' => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'dia_vencimento' => ['nullable', 'integer', 'between:1,28'],
+            'inicio_cobranca' => ['nullable', 'date', 'after_or_equal:today'],
         ];
     }
 
@@ -63,6 +68,9 @@ class NovaLoja
             'admin_nome' => 'nome do administrador',
             'admin_email' => 'e-mail do administrador',
             'admin_senha' => 'senha',
+            'valor_mensal' => 'mensalidade',
+            'dia_vencimento' => 'dia de vencimento',
+            'inicio_cobranca' => 'primeira cobrança',
         ])->validate();
 
         return DB::transaction(function () use ($dados, $operador, $origem) {
@@ -93,6 +101,14 @@ class NovaLoja
                     }
                 });
             }
+
+            // Mensalidade: sem data, começa a cobrar depois do período de teste.
+            $this->cobranca->criarAssinatura(
+                $loja,
+                (float) ($dados['valor_mensal'] ?? config("alinhavo.cobranca.precos.{$dados['plano']}")),
+                (int) ($dados['dia_vencimento'] ?? 10),
+                isset($dados['inicio_cobranca']) ? Carbon::parse($dados['inicio_cobranca']) : now()->addDays(config('alinhavo.cobranca.teste_dias')),
+            );
 
             EventoPlataforma::registrar($loja, 'criada', "Pelo {$origem}. Administrador: {$admin->email}", $operador);
 

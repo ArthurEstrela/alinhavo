@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\DefinirLojaAtual;
+use App\Http\Middleware\ExigirAceiteTermos;
 use App\Http\Middleware\ExigirPerfil;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -37,8 +38,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('plataforma*') ? route('plataforma.entrar') : route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('plataforma*') ? route('plataforma.lojas.index') : route('inicio'));
 
+        // Webhooks vêm de fora (Asaas): sem token CSRF, autenticados pelo próprio controller.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+
         $middleware->alias([
             'perfil' => ExigirPerfil::class,
+            'aceite' => ExigirAceiteTermos::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

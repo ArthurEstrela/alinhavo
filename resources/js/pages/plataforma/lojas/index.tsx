@@ -16,7 +16,15 @@ interface Linha {
     vendas30: number;
     valor30: number;
     ultimoAcesso: string | null;
+    cobranca: { tipo: 'sem' | 'atraso' | 'teste' | 'ok'; rotulo: string };
 }
+
+const corCobranca = {
+    sem: 'text-muted-foreground',
+    atraso: 'font-semibold text-[#8a2a1b]',
+    teste: 'text-dourado-texto',
+    ok: 'text-[#22552f]',
+};
 
 const abas = [
     { valor: null, rotulo: 'Todas' },
@@ -86,12 +94,13 @@ export default function LojasPlataforma({
             {lojas.data.length === 0 ? (
                 <Vazio mensagem="Nenhuma loja encontrada." />
             ) : (
-                <Tabela minimo={880}>
+                <Tabela minimo={1000}>
                     <thead>
                         <tr>
                             <Th>Loja</Th>
                             <Th>Plano</Th>
                             <Th>Situação</Th>
+                            <Th>Mensalidade</Th>
                             <Th direita>Usuários</Th>
                             <Th direita>Vendas (30 dias)</Th>
                             <Th>Último acesso</Th>
@@ -116,6 +125,7 @@ export default function LojasPlataforma({
                                         {l.ativa ? 'Ativa' : 'Suspensa'}
                                     </span>
                                 </Td>
+                                <Td className={`whitespace-nowrap ${corCobranca[l.cobranca.tipo]}`}>{l.cobranca.rotulo}</Td>
                                 <Td direita>{l.usuarios}</Td>
                                 <Td direita className="font-mono">
                                     {l.vendas30} · {dinheiro(l.valor30)}

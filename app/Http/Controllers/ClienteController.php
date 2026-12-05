@@ -7,6 +7,7 @@ use App\Models\Venda;
 use App\Rules\Cpf;
 use App\Support\Documento;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,7 @@ class ClienteController extends Controller
         $busca = trim((string) $request->query('busca'));
         $cpf = Documento::limparCpf($busca);
 
-        $clientes = Cliente::query()
+        $clientes = Cliente::query()->identificados()
             ->when($busca !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->whereLike('nome', "%{$busca}%")
                 ->when(strlen($cpf) >= 3, fn (Builder $c) => $c->orWhereLike('cpf', "{$cpf}%"))))
@@ -85,9 +86,70 @@ class ClienteController extends Controller
 
     public function update(Request $request, Cliente $cliente): RedirectResponse
     {
+        abort_if($cliente->anonimizado(), 410, 'Os dados deste cliente foram excluídos.');
         $cliente->update($this->validar($request, $cliente));
 
         return to_route('clientes.index')->with('sucesso', 'Cliente atualizado.');
+    }
+
+    /**
+     * LGPD (art. 18): cópia de tudo o que a loja guarda sobre o cliente.
+     */
+    public function exportar(Cliente $cliente): JsonResponse
+    {
+        abort_if($cliente->anonimizado(), 410, 'Os dados deste cliente foram excluídos.');
+
+        $compras = $cliente->vendas()->with(['itens.variacao.produto', 'pagamentos'])->orderBy('id')->get();
+
+        $dados = [
+            'gerado_em' => now()->toIso8601String(),
+            'controlador' => $cliente->loja()->value('nome') ?? null,
+            'cliente' => [
+                'nome' => $cliente->nome,
+                'cpf' => $cliente->cpfFormatado(),
+                'telefone' => $cliente->telefone,
+                'email' => $cliente->email,
+                'cadastrado_em' => $cliente->created_at?->toIso8601String(),
+            ],
+            'compras' => $compras->map(fn (Venda $v) => [
+                'numero' => $v->numeroFormatado(),
+                'data' => $v->created_at->toIso8601String(),
+                'situacao' => $v->situacao,
+                'total' => (float) $v->total,
+                'itens' => $v->itens->map(fn ($i) => [
+                    'descricao' => $i->variacao->produto->nome.' '.$i->variacao->descricao(),
+                    'quantidade' => $i->quantidade,
+                    'preco' => (float) $i->preco_unitario,
+                ]),
+                'pagamentos' => $v->pagamentos->map(fn ($p) => ['forma' => $p->forma->rotulo(), 'valor' => (float) $p->valor]),
+            ]),
+        ];
+
+        $arquivo = 'dados-cliente-'.$cliente->id.'.json';
+
+        return response()->json($dados, 200, [
+            'Content-Disposition' => "attachment; filename=\"{$arquivo}\"",
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * LGPD (art. 18): exclusão dos dados pessoais. As compras continuam (registro
+     * fiscal da loja), mas sem nada que identifique a pessoa.
+     */
+    public function anonimizar(Request $request, Cliente $cliente): RedirectResponse
+    {
+        $request->validate(['confirmacao' => ['required', 'in:EXCLUIR']], ['confirmacao.in' => 'Digite EXCLUIR para confirmar.']);
+        abort_if($cliente->anonimizado(), 410, 'Os dados deste cliente já foram excluídos.');
+
+        $cliente->forceFill([
+            'nome' => 'Cliente excluído',
+            'cpf' => null,
+            'telefone' => null,
+            'email' => null,
+            'anonimizado_em' => now(),
+        ])->save();
+
+        return to_route('clientes.index')->with('sucesso', 'Dados pessoais do cliente excluídos. As compras continuam nos relatórios, sem identificação.');
     }
 
     /**
@@ -129,6 +191,7 @@ class ClienteController extends Controller
             'telefone' => $c->telefone,
             'email' => $c->email,
             'desde' => $c->created_at?->format('d/m/Y'),
+            'anonimizado' => $c->anonimizado(),
         ];
     }
 }

@@ -59,6 +59,16 @@ Depois entre em `https://SEU-DOMINIO/plataforma`. Lá você cadastra cada loja c
 
 Pelo terminal também dá (`php artisan alinhavo:criar-loja`). Depois do cadastro, o resto a própria loja faz pela tela.
 
+### Mensalidade
+
+- Preencha no `.env` os preços, a chave Pix (`ALINHAVO_PIX_CHAVE`) e o contato financeiro. Com `ALINHAVO_COBRANCA=manual`, a loja vê a chave Pix na fatura e você marca como paga no painel.
+- Para cobrar pelo **Asaas**: crie a conta, gere a chave da API, use `ALINHAVO_COBRANCA=asaas` e `ASAAS_API_KEY`. Em **Integrações › Webhooks** do Asaas, cadastre `https://SEU-DOMINIO/webhooks/asaas` com os eventos `PAYMENT_RECEIVED` e `PAYMENT_CONFIRMED` e o mesmo token de `ASAAS_WEBHOOK_TOKEN`. Teste primeiro no sandbox. A loja precisa ter CNPJ cadastrado.
+- O `agendador` roda `alinhavo:cobrancas` todo dia às 07:10: gera as faturas 10 dias antes do vencimento, manda os e-mails (por isso o SMTP precisa estar configurado), avisa 3 dias antes de suspender e suspende depois da carência. Quando a fatura é paga, a loja volta sozinha.
+
+### Termos de Uso e Política de Privacidade
+
+Os textos ficam em `resources/legal/`. São um **rascunho**: revise com um advogado e preencha `ALINHAVO_EMPRESA_*` e `ALINHAVO_FORO` no `.env`. Ao mudar o texto, mude `ALINHAVO_TERMOS_VERSAO`; os administradores aceitam de novo no próximo acesso.
+
 ## 4. Checklist de implantação na loja
 
 1. **Configurações da loja:** razão social, CNPJ, margem padrão, desconto máximo do vendedor, parcelas sem juros, estoque mínimo.

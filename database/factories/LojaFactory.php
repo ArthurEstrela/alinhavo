@@ -23,7 +23,14 @@ class LojaFactory extends Factory
             'slug' => Str::slug($nome).'-'.Str::lower(Str::random(4)),
             'plano' => Plano::LojaFisica,
             'ativa' => true,
+            // Já com os termos aceitos; use semAceite() para testar o aceite.
+            'termos_versao' => config('alinhavo.termos.versao'),
         ];
+    }
+
+    public function semAceite(): static
+    {
+        return $this->state(['termos_versao' => null]);
     }
 
     public function inativa(): static

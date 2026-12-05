@@ -15,9 +15,9 @@ RUN npm run build
 FROM serversideup/php:8.3-fpm-nginx AS app
 
 USER root
-# soap: SEFAZ (sped-nfe) · intl/bcmath/gd: Laravel e etiquetas (pdo_pgsql e redis já vêm na imagem)
+# soap: SEFAZ (sped-nfe) · intl/bcmath/gd: Laravel e etiquetas · zip: exportação dos dados da loja (pdo_pgsql e redis já vêm na imagem)
 # openssl: converte certificados A1 em formato antigo (LeitorCertificado)
-RUN install-php-extensions soap intl bcmath gd \
+RUN install-php-extensions soap intl bcmath gd zip \
     && apt-get update && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
 

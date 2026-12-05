@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssinaturaController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CertificadoController;
 use App\Http\Controllers\ClienteController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\ConferenciaNotaController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\EtiquetaController;
+use App\Http\Controllers\ExportacaoController;
 use App\Http\Controllers\FiscalController;
 use App\Http\Controllers\FornecedorController;
 use App\Http\Controllers\ImportacaoController;
@@ -17,15 +19,27 @@ use App\Http\Controllers\NotaEntradaController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SefazController;
+use App\Http\Controllers\TermosController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VendaController;
+use App\Http\Controllers\WebhookAsaasController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('inicio') : redirect()->route('login');
 })->name('home');
 
+Route::get('termos', [TermosController::class, 'show'])->name('termos');
+Route::get('privacidade', [TermosController::class, 'show'])->name('privacidade');
+
+Route::post('webhooks/asaas', WebhookAsaasController::class)->middleware('throttle:120,1')->name('webhooks.asaas');
+
 Route::middleware(['auth'])->group(function () {
+    Route::get('termos/aceite', [TermosController::class, 'aceite'])->name('termos.aceite');
+    Route::post('termos/aceite', [TermosController::class, 'aceitar'])->name('termos.aceitar');
+});
+
+Route::middleware(['auth', 'aceite'])->group(function () {
     Route::get('inicio', InicioController::class)->name('inicio');
 
     // Administrador e vendedor -------------------------------------------------
@@ -134,6 +148,16 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('loja', [LojaController::class, 'edit'])->name('loja.edit');
         Route::put('loja', [LojaController::class, 'update'])->name('loja.update');
+
+        // LGPD: cópia e exclusão dos dados pessoais do cliente.
+        Route::get('clientes/{cliente}/dados', [ClienteController::class, 'exportar'])->name('clientes.dados');
+        Route::delete('clientes/{cliente}/dados', [ClienteController::class, 'anonimizar'])->name('clientes.anonimizar');
+
+        // Portabilidade: todos os dados da loja num .zip.
+        Route::get('loja/exportar', ExportacaoController::class)->name('loja.exportar');
+
+        // RF65: mensalidade do Alinhavo.
+        Route::get('loja/assinatura', AssinaturaController::class)->name('assinatura');
 
         // RF23: certificado A1.
         Route::get('loja/certificado', [CertificadoController::class, 'edit'])->name('certificado.edit');
