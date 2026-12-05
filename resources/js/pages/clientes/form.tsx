@@ -17,6 +17,38 @@ interface Historico {
     lista: { id: number; numero: string; quando: string; canal: string; pecas: number; total: number; vendedor: string; cancelada: boolean }[];
 }
 
+interface ValeCliente {
+    id: number;
+    codigo: string;
+    valor: number;
+    saldo: number;
+    validade: string;
+    situacao: string;
+}
+
+function ValesCliente({ vales }: { vales: ValeCliente[] }) {
+    if (vales.length === 0) return null;
+    const rotulo: Record<string, string> = { ativo: 'ativo', usado: 'sem saldo', vencido: 'vencido', cancelado: 'cancelado' };
+    return (
+        <section className="flex max-w-3xl flex-col gap-2">
+            <h2 className="font-serif text-2xl font-semibold">Vales-troca</h2>
+            {vales.map((v) => (
+                <p
+                    key={v.id}
+                    className={`bg-card flex justify-between gap-3 rounded-lg border px-4 py-2 text-sm ${v.situacao === 'ativo' ? '' : 'opacity-60'}`}
+                >
+                    <span>
+                        <b className="font-mono">{v.codigo}</b> · {rotulo[v.situacao]} · até {v.validade}
+                    </span>
+                    <span className="font-mono">
+                        {dinheiro(v.saldo)} <span className="text-muted-foreground">de {dinheiro(v.valor)}</span>
+                    </span>
+                </p>
+            ))}
+        </section>
+    );
+}
+
 /** RF35: o que o cliente já comprou (loja e, na fase 2, site). */
 function HistoricoCompras({ historico }: { historico: Historico }) {
     return (
@@ -131,7 +163,7 @@ function DadosPessoais({ cliente }: { cliente: Cliente }) {
     );
 }
 
-export default function ClienteForm({ cliente, historico }: { cliente: Cliente | null; historico?: Historico }) {
+export default function ClienteForm({ cliente, historico, vales = [] }: { cliente: Cliente | null; historico?: Historico; vales?: ValeCliente[] }) {
     const editando = cliente !== null;
     const { auth } = usePage<SharedData>().props;
     const { data, setData, post, put, processing, errors } = useForm({
@@ -213,6 +245,7 @@ export default function ClienteForm({ cliente, historico }: { cliente: Cliente |
                 </form>
 
                 {historico && <HistoricoCompras historico={historico} />}
+                <ValesCliente vales={vales} />
                 {editando && auth.user.eAdministrador && !cliente.anonimizado && <DadosPessoais cliente={cliente} />}
             </div>
         </AppLayout>

@@ -8,6 +8,7 @@ enum FormaPagamento: string
     case Debito = 'debito';
     case Credito = 'credito';
     case Pix = 'pix';
+    case Vale = 'vale';
 
     public function rotulo(): string
     {
@@ -16,6 +17,7 @@ enum FormaPagamento: string
             self::Debito => 'Cartão de débito',
             self::Credito => 'Cartão de crédito',
             self::Pix => 'Pix',
+            self::Vale => 'Vale-troca',
         };
     }
 

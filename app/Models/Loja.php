@@ -41,6 +41,8 @@ class Loja extends Model
         'me_token',
         'me_sandbox',
         'frete_config',
+        'prazo_troca_dias',
+        'validade_vale_dias',
         'margem_padrao',
         'estoque_minimo_padrao',
         'uf',

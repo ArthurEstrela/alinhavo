@@ -6,7 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import { dinheiro, lerDinheiro, mascaraCpf, mascaraTelefone, paraCampo } from '@/lib/formato';
 import { type SharedData } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Banknote, Barcode, CreditCard, LoaderCircle, Minus, Plus, QrCode, Search, Trash2, UserRound, Wallet, X } from 'lucide-react';
+import { Banknote, Barcode, CreditCard, LoaderCircle, Minus, Plus, QrCode, Search, Ticket, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { type FormEventHandler, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface Peca {
@@ -30,13 +30,15 @@ interface Cliente {
     telefone?: string;
 }
 
-type Forma = 'dinheiro' | 'pix' | 'debito' | 'credito';
+type Forma = 'dinheiro' | 'pix' | 'debito' | 'credito' | 'vale';
 
 interface Pagamento {
     forma: Forma;
     valor: string;
     recebido: string;
     parcelas: number;
+    vale?: string;
+    infoVale?: string;
 }
 
 interface Props {
@@ -47,7 +49,7 @@ interface Props {
 }
 
 const GUARDADO = 'alinhavo-caixa';
-const icones: Record<Forma, typeof Banknote> = { dinheiro: Banknote, pix: QrCode, debito: Wallet, credito: CreditCard };
+const icones: Record<Forma, typeof Banknote> = { dinheiro: Banknote, pix: QrCode, debito: Wallet, credito: CreditCard, vale: Ticket };
 const centavos = (v: number) => Math.round(v * 100);
 
 function lerGuardado(): { linhas: Linha[]; cliente: Cliente | null } {
@@ -276,8 +278,24 @@ function Receber({
     const recebidoCurto = pagamentos.some((p) => p.forma === 'dinheiro' && p.recebido !== '' && lerDinheiro(p.recebido) < lerDinheiro(p.valor));
 
     const adicionar = (forma: Forma) =>
-        setPagamentos((l) => [...l, { forma, valor: paraCampo(Math.max(0, falta) / 100), recebido: '', parcelas: 1 }]);
+        setPagamentos((l) => [...l, { forma, valor: forma === 'vale' ? '' : paraCampo(Math.max(0, falta) / 100), recebido: '', parcelas: 1 }]);
     const mudar = (i: number, m: Partial<Pagamento>) => setPagamentos((l) => l.map((p, j) => (j === i ? { ...p, ...m } : p)));
+
+    // Vale-troca: confere o código e já usa o que der (até o que falta pagar).
+    const conferirVale = async (i: number) => {
+        const p = pagamentos[i];
+        const r = await fetch(route('vendas.vale', { codigo: p.vale ?? '' }), { headers: { Accept: 'application/json' } });
+        const v = await r.json();
+        if (!r.ok) return mudar(i, { infoVale: v.erro ?? 'Vale não encontrado.' });
+        if (v.situacao !== 'ativo') return mudar(i, { infoVale: `Vale ${v.situacao === 'usado' ? 'sem saldo' : v.situacao}.` });
+        const outros = pagamentos.reduce((s, q, j) => (j === i ? s : s + centavos(lerDinheiro(q.valor) || 0)), 0);
+        const usar = Math.min(centavos(v.saldo), Math.max(0, centavos(total) - outros));
+        mudar(i, {
+            vale: v.codigo,
+            valor: paraCampo(usar / 100),
+            infoVale: `Saldo ${dinheiro(v.saldo)} · vale até ${v.validade}${v.cliente ? ` · ${v.cliente}` : ''}`,
+        });
+    };
 
     return (
         <Dialog open={aberto} onOpenChange={(a) => !a && fechar()}>
@@ -287,7 +305,7 @@ function Receber({
                     <DialogDescription>Escolha a forma. Dá para dividir em mais de uma (ex.: parte no Pix, parte no cartão).</DialogDescription>
                 </DialogHeader>
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {formas.map((f) => {
                         const Icone = icones[f.valor];
                         return (
@@ -309,6 +327,28 @@ function Receber({
                 {pagamentos.map((p, i) => (
                     <div key={i} className="bg-muted/60 flex flex-wrap items-end gap-3 rounded-lg p-3">
                         <span className="w-full text-sm font-semibold">{formas.find((f) => f.valor === p.forma)?.rotulo}</span>
+                        {p.forma === 'vale' && (
+                            <label className="flex flex-col gap-1 text-xs">
+                                Código do vale
+                                <span className="flex gap-1">
+                                    <Input
+                                        className="h-10 w-32 bg-white font-mono uppercase"
+                                        value={p.vale ?? ''}
+                                        autoFocus
+                                        onChange={(e) => mudar(i, { vale: e.target.value.toUpperCase(), infoVale: undefined })}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                conferirVale(i);
+                                            }
+                                        }}
+                                    />
+                                    <Button type="button" variant="outline" className="h-10" onClick={() => conferirVale(i)}>
+                                        Conferir
+                                    </Button>
+                                </span>
+                            </label>
+                        )}
                         <label className="flex flex-col gap-1 text-xs">
                             Valor
                             <Input
@@ -316,9 +356,10 @@ function Receber({
                                 className="h-10 w-28 bg-white font-mono"
                                 value={p.valor}
                                 onChange={(e) => mudar(i, { valor: e.target.value })}
-                                autoFocus={p.forma !== 'dinheiro'}
+                                autoFocus={p.forma !== 'dinheiro' && p.forma !== 'vale'}
                             />
                         </label>
+                        {p.infoVale && <span className="w-full text-xs">{p.infoVale}</span>}
                         {p.forma === 'dinheiro' && (
                             <label className="flex flex-col gap-1 text-xs">
                                 Recebido
@@ -513,6 +554,7 @@ export default function Caixa({ formas, vendedores, descontoMaximo, parcelasMaxi
                         valor: lerDinheiro(p.valor).toFixed(2),
                         recebido: p.forma === 'dinheiro' && p.recebido !== '' ? lerDinheiro(p.recebido).toFixed(2) : null,
                         parcelas: p.parcelas,
+                        vale: p.forma === 'vale' ? (p.vale ?? '') : null,
                     })),
                 desconto: (valorDesconto / 100).toFixed(2),
                 cliente_id: cliente?.id ?? null,

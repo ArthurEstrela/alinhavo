@@ -8,6 +8,7 @@ use App\Estoque\Estoque;
 use App\Estoque\EstoqueInsuficiente;
 use App\Models\Cliente;
 use App\Models\User;
+use App\Models\Vale;
 use App\Models\Variacao;
 use App\Models\Venda;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -123,6 +124,17 @@ class RegistrarVenda
 
                     $venda->pagamentos()->createMany($linhasPagamento);
 
+                    // Vale-troca: baixa o saldo com o vale travado (dois caixas não usam o mesmo saldo).
+                    foreach ($linhasPagamento as $p) {
+                        if ($p['vale_id'] !== null) {
+                            $vale = Vale::lockForUpdate()->findOrFail($p['vale_id']);
+                            if (Centavos::de($vale->saldo) < Centavos::de($p['valor'])) {
+                                throw new VendaInvalida("O vale-troca {$vale->codigo} não tem mais saldo para isso.");
+                            }
+                            $vale->update(['saldo' => Centavos::reais(Centavos::de($vale->saldo) - Centavos::de($p['valor']))]);
+                        }
+                    }
+
                     return $venda;
                 });
             } catch (UniqueConstraintViolationException $e) {
@@ -162,6 +174,22 @@ class RegistrarVenda
                 $troco += $recebido - $valor;
             }
 
+            $valeId = null;
+            if ($forma === FormaPagamento::Vale) {
+                $vale = Vale::where('codigo', Vale::normalizar($p['vale'] ?? ''))->first(); // escopo da loja
+                if ($vale === null) {
+                    throw new VendaInvalida('Vale-troca não encontrado.');
+                }
+                $situacao = $vale->situacao();
+                if ($situacao !== 'ativo') {
+                    throw new VendaInvalida("O vale-troca {$vale->codigo} está ".($situacao === 'usado' ? 'sem saldo' : $situacao).'.');
+                }
+                if ($valor > Centavos::de($vale->saldo)) {
+                    throw new VendaInvalida("O vale-troca {$vale->codigo} tem só ".Centavos::formatar(Centavos::de($vale->saldo)).'.');
+                }
+                $valeId = $vale->id;
+            }
+
             $parcelas = $forma === FormaPagamento::Credito ? max(1, (int) ($p['parcelas'] ?? 1)) : 1;
             if ($parcelas > $parcelasMaximas) {
                 throw new VendaInvalida("No crédito, no máximo {$parcelasMaximas}x.");
@@ -173,6 +201,7 @@ class RegistrarVenda
                 'valor' => Centavos::reais($valor),
                 'recebido' => $recebido !== null ? Centavos::reais($recebido) : null,
                 'parcelas' => $parcelas,
+                'vale_id' => $valeId,
             ];
         }
 

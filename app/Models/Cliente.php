@@ -46,6 +46,11 @@ class Cliente extends Model
         $query->whereNull('anonimizado_em');
     }
 
+    public function vales(): HasMany
+    {
+        return $this->hasMany(Vale::class);
+    }
+
     public function vendas(): HasMany
     {
         return $this->hasMany(Venda::class);

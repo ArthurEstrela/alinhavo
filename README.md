@@ -199,6 +199,15 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Domínio próprio em Site › Domínio próprio (normaliza `https://www.Loja.com.br/x` para `loja.com.br`, recusa domínio do Alinhavo e repetido) e "Verificar o DNS" (CNAME do www para o endereço padrão ou A para `ALINHAVO_IP_SERVIDOR`).
 - SEO: `sitemap.xml` (início, categorias, produtos visíveis) e `robots.txt` por loja (site desligado: `Disallow: /`); `canonical` e prévia de link (Open Graph) sempre no endereço oficial (domínio próprio, se houver); dados estruturados de produto.
 
+**Trocas e vale-troca** (2.5, `App\Vendas\RegistrarTroca`).
+- Em **Trocas e vales** (qualquer usuário): digita o número da venda do comprovante, escolhe as peças e quantas voltam, o motivo e o destino. Também pelo botão "Troca / devolução" na venda.
+- As peças voltam ao estoque (movimentação "Troca/devolução"). O valor é o que o cliente pagou: preço menos a parte do desconto da venda. Não dá para devolver mais do que foi vendido, somando trocas anteriores.
+- Destino **vale-troca** (código `VT` + 6 caracteres, sem 0/O/1/I) com validade configurável (padrão 90 dias), ligado ao cliente da venda. **Dinheiro de volta** só o administrador.
+- Prazo de troca da loja (padrão 30 dias, em Configurações da loja): depois dele, só o administrador registra.
+- No caixa, "Vale-troca" é uma forma de pagamento: confere o código, usa até o que falta e o saldo fica para outra compra. A baixa do saldo é feita com o vale travado. Na NFC-e sai como tPag 05 (crédito loja).
+- Cancelar uma venda paga com vale devolve o saldo. Venda que já teve troca não pode ser cancelada. Venda do site não usa troca no balcão (devolução pelo pedido, com estorno).
+- O administrador pode cancelar um vale (perdido, emitido por engano).
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -233,3 +242,7 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | **Feita** (falta testar com as contas reais da loja) |
 | S10 | Site: pedidos, e-mails e área do cliente | **Feita** |
 | S11 | Site: domínio próprio, HTTPS automático, SEO | **Feita** |
+| 2.5a | Integração contínua no GitHub (lint + testes em SQLite e PostgreSQL) | **Feita** |
+| 2.5b | Troca no balcão com vale-troca | **Feita** |
+| 2.5c | Controle de caixa: abertura, sangria, suprimento, fechamento | A fazer |
+| 2.5d | Tributos aproximados no cupom (Lei 12.741, tabela IBPT) | A fazer |

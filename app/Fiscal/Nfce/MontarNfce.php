@@ -159,6 +159,7 @@ class MontarNfce
                     FormaPagamento::Credito => '03',
                     FormaPagamento::Debito => '04',
                     FormaPagamento::Pix => $loja->nfce_tipo_pix,
+                    FormaPagamento::Vale => '05', // crédito loja
                 },
                 // No dinheiro vai o que o cliente entregou; o troco sai no vTroco.
                 'vPag' => number_format((float) ($p->recebido ?? $p->valor), 2, '.', ''),

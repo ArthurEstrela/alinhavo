@@ -4,12 +4,13 @@ namespace App\Models;
 
 use App\Enums\FormaPagamento;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VendaPagamento extends Model
 {
     protected $table = 'venda_pagamentos';
 
-    protected $fillable = ['forma', 'valor', 'recebido', 'parcelas'];
+    protected $fillable = ['forma', 'valor', 'recebido', 'parcelas', 'vale_id'];
 
     protected function casts(): array
     {
@@ -19,5 +20,10 @@ class VendaPagamento extends Model
             'recebido' => 'decimal:2',
             'parcelas' => 'integer',
         ];
+    }
+
+    public function vale(): BelongsTo
+    {
+        return $this->belongsTo(Vale::class);
     }
 }

@@ -7,6 +7,7 @@ use App\Estoque\Estoque;
 use App\Fiscal\Nfce\EmitirNfce;
 use App\Fiscal\Nfce\NfceInvalida;
 use App\Models\User;
+use App\Models\Vale;
 use App\Models\Venda;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +22,9 @@ class CancelarVenda
     {
         if ($venda->cancelada()) {
             throw new VendaInvalida('Esta venda já foi cancelada.');
+        }
+        if ($venda->trocas()->exists()) {
+            throw new VendaInvalida('Esta venda já teve troca ou devolução: não dá para cancelar. Faça a devolução das peças que faltam.');
         }
         if ($venda->canal === 'site') {
             throw new VendaInvalida('Venda do site: cancele pelo pedido, que devolve o pagamento e as peças.');
@@ -47,6 +51,12 @@ class CancelarVenda
                     $item->variacao_id, $item->quantidade, TipoMovimentacao::CancelamentoVenda,
                     "Venda {$venda->numeroFormatado()} cancelada: {$motivo}", $venda, $administrador->id,
                 );
+            }
+
+            // Vale-troca usado nesta venda: o saldo volta.
+            foreach ($venda->pagamentos()->whereNotNull('vale_id')->get() as $p) {
+                $vale = Vale::lockForUpdate()->find($p->vale_id);
+                $vale?->update(['saldo' => Centavos::reais(Centavos::de($vale->saldo) + Centavos::de($p->valor))]);
             }
 
             $venda->update([

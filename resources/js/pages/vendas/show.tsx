@@ -6,7 +6,7 @@ import { dinheiro } from '@/lib/formato';
 import { type VendaDetalhe } from '@/lib/venda';
 import { type SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, FileCheck2, LoaderCircle, Printer, ShoppingBag, XCircle } from 'lucide-react';
+import { CheckCircle2, FileCheck2, LoaderCircle, Printer, RefreshCcw, ShoppingBag, XCircle } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
 function Cancelar({ venda }: { venda: VendaDetalhe }) {
@@ -239,7 +239,30 @@ export default function VendaShow({ venda, concluida }: { venda: VendaDetalhe; c
                     </aside>
                 </div>
 
-                {auth.user.eAdministrador && !venda.cancelada && venda.canal !== 'site' && <Cancelar venda={venda} />}
+                {venda.trocas && venda.trocas.length > 0 && (
+                    <section className="bg-card flex flex-col gap-2 rounded-xl border p-4 text-sm">
+                        <h2 className="font-semibold">Trocas e devoluções</h2>
+                        {venda.trocas.map((t) => (
+                            <Link key={t.id} href={route('trocas.show', t.id)} className="flex justify-between gap-3 hover:underline">
+                                <span>
+                                    Troca nº {t.numero} · {t.quando} · {t.destino}
+                                </span>
+                                <span className="font-mono">{dinheiro(t.valor)}</span>
+                            </Link>
+                        ))}
+                    </section>
+                )}
+
+                {!venda.cancelada && venda.canal !== 'site' && (
+                    <div className="flex flex-wrap items-start gap-3">
+                        <Button variant="outline" asChild>
+                            <Link href={route('trocas.create', venda.id)}>
+                                <RefreshCcw /> Troca / devolução
+                            </Link>
+                        </Button>
+                        {auth.user.eAdministrador && !venda.trocas?.length && <Cancelar venda={venda} />}
+                    </div>
+                )}
             </div>
         </AppLayout>
     );

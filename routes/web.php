@@ -24,6 +24,7 @@ use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SefazController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TermosController;
+use App\Http\Controllers\TrocaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VendaController;
 use App\Http\Controllers\WebhookAsaasController;
@@ -64,6 +65,14 @@ Route::middleware(['auth', 'aceite'])->group(function () {
     Route::get('caixa', [VendaController::class, 'create'])->name('vendas.create');
     Route::get('caixa/buscar', [VendaController::class, 'buscar'])->name('vendas.buscar');
     Route::get('caixa/clientes', [VendaController::class, 'clientes'])->name('vendas.clientes');
+    Route::get('caixa/vale', [TrocaController::class, 'vale'])->name('vendas.vale');
+
+    // Trocas e devoluções no balcão (vendedor também; dinheiro de volta só o administrador).
+    Route::get('trocas', [TrocaController::class, 'index'])->name('trocas.index');
+    Route::get('trocas/venda', [TrocaController::class, 'buscarVenda'])->name('trocas.venda');
+    Route::get('trocas/{troca}', [TrocaController::class, 'show'])->name('trocas.show');
+    Route::get('vendas/{venda}/troca', [TrocaController::class, 'create'])->name('trocas.create');
+    Route::post('vendas/{venda}/troca', [TrocaController::class, 'store'])->name('trocas.store');
     Route::post('vendas', [VendaController::class, 'store'])->name('vendas.store');
     Route::get('vendas', [VendaController::class, 'index'])->name('vendas.index');
     Route::get('vendas/{venda}', [VendaController::class, 'show'])->name('vendas.show');
@@ -184,6 +193,8 @@ Route::middleware(['auth', 'aceite'])->group(function () {
 
         Route::get('loja', [LojaController::class, 'edit'])->name('loja.edit');
         Route::put('loja', [LojaController::class, 'update'])->name('loja.update');
+
+        Route::post('vales/{vale}/cancelar', [TrocaController::class, 'cancelarVale'])->name('vales.cancelar');
 
         // LGPD: cópia e exclusão dos dados pessoais do cliente.
         Route::get('clientes/{cliente}/dados', [ClienteController::class, 'exportar'])->name('clientes.dados');

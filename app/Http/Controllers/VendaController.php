@@ -111,6 +111,7 @@ class VendaController extends Controller
             'pagamentos.*.valor' => ['required', 'numeric', 'min:0.01'],
             'pagamentos.*.recebido' => ['nullable', 'numeric', 'min:0'],
             'pagamentos.*.parcelas' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'pagamentos.*.vale' => ['nullable', 'string', 'max:20'],
             'desconto' => ['nullable', 'numeric', 'min:0'],
             'cliente_id' => ['nullable', 'integer'],
             'vendedor_id' => ['nullable', 'integer'],
@@ -237,7 +238,7 @@ class VendaController extends Controller
      */
     private function detalhe(Venda $venda): array
     {
-        $venda->load(['cliente', 'vendedor:id,name', 'operador:id,name', 'canceladaPor:id,name', 'pagamentos', 'itens.variacao.produto:id,codigo,nome,ncm', 'nota']);
+        $venda->load(['cliente', 'vendedor:id,name', 'operador:id,name', 'canceladaPor:id,name', 'pagamentos.vale:id,codigo', 'itens.variacao.produto:id,codigo,nome,ncm', 'nota', 'trocas.vale:id,troca_id,codigo']);
 
         return [
             'id' => $venda->id,
@@ -269,10 +270,17 @@ class VendaController extends Controller
                 'total' => (float) $i->total,
             ]),
             'pagamentos' => $venda->pagamentos->map(fn (VendaPagamento $p) => [
-                'forma' => $p->forma->rotulo(),
+                'forma' => $p->forma->rotulo().($p->vale ? ' '.$p->vale->codigo : ''),
                 'valor' => (float) $p->valor,
                 'recebido' => $p->recebido !== null ? (float) $p->recebido : null,
                 'parcelas' => $p->parcelas,
+            ]),
+            'trocas' => $venda->trocas->map(fn ($t) => [
+                'id' => $t->id,
+                'numero' => $t->numeroFormatado(),
+                'quando' => $t->created_at->format('d/m/Y H:i'),
+                'valor' => (float) $t->valor,
+                'destino' => $t->destino === 'vale' ? 'vale '.$t->vale?->codigo : 'dinheiro',
             ]),
         ];
     }

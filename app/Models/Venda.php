@@ -60,6 +60,11 @@ class Venda extends Model
         return $this->belongsTo(User::class, 'registrada_por');
     }
 
+    public function trocas(): HasMany
+    {
+        return $this->hasMany(Troca::class);
+    }
+
     public function canceladaPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelada_por');

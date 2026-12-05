@@ -11,6 +11,7 @@ enum TipoMovimentacao: string
     case CancelamentoVenda = 'cancelamento_venda';
     case VendaSite = 'venda_site';
     case CancelamentoSite = 'cancelamento_site';
+    case Troca = 'troca';
 
     public function rotulo(): string
     {
@@ -22,6 +23,7 @@ enum TipoMovimentacao: string
             self::CancelamentoVenda => 'Venda cancelada',
             self::VendaSite => 'Venda no site',
             self::CancelamentoSite => 'Pedido do site cancelado',
+            self::Troca => 'Troca/devolução',
         };
     }
 }

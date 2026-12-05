@@ -18,6 +18,8 @@ interface Props {
         descontoMaximoVendedor: string;
         parcelasMaximas: number;
         plano: string;
+        prazoTrocaDias: number;
+        validadeValeDias: number;
     };
 }
 
@@ -30,6 +32,8 @@ export default function ConfiguracoesLoja({ loja }: Props) {
         estoque_minimo_padrao: String(loja.estoqueMinimoPadrao),
         desconto_maximo_vendedor: loja.descontoMaximoVendedor.replace('.', ','),
         parcelas_maximas: String(loja.parcelasMaximas),
+        prazo_troca_dias: String(loja.prazoTrocaDias),
+        validade_vale_dias: String(loja.validadeValeDias),
     });
 
     const margem = lerDinheiro(data.margem_padrao);
@@ -150,6 +154,34 @@ export default function ConfiguracoesLoja({ loja }: Props) {
                                 className={`${classeCampo} text-right`}
                                 value={data.parcelas_maximas}
                                 onChange={(e) => setData('parcelas_maximas', e.target.value)}
+                                required
+                            />
+                        </Campo>
+                        <Campo
+                            id="prazo_troca_dias"
+                            rotulo="Prazo de troca (dias)"
+                            erro={errors.prazo_troca_dias}
+                            ajuda="Depois disso, só o administrador registra a troca. Defeito não tem esse limite (CDC: 30 ou 90 dias)."
+                        >
+                            <Input
+                                id="prazo_troca_dias"
+                                type="number"
+                                min={0}
+                                max={365}
+                                className={`${classeCampo} text-right`}
+                                value={data.prazo_troca_dias}
+                                onChange={(e) => setData('prazo_troca_dias', e.target.value)}
+                                required
+                            />
+                        </Campo>
+                        <Campo id="validade_vale_dias" rotulo="Validade do vale-troca (dias)" erro={errors.validade_vale_dias}>
+                            <Input
+                                id="validade_vale_dias"
+                                type="number"
+                                min={1}
+                                className={`${classeCampo} text-right`}
+                                value={data.validade_vale_dias}
+                                onChange={(e) => setData('validade_vale_dias', e.target.value)}
                                 required
                             />
                         </Campo>

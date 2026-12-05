@@ -44,4 +44,5 @@ export interface VendaDetalhe {
         total: number;
     }[];
     pagamentos: { forma: string; valor: number; recebido: number | null; parcelas: number }[];
+    trocas?: { id: number; numero: string; quando: string; valor: number; destino: string }[];
 }

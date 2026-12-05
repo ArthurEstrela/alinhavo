@@ -81,6 +81,7 @@ class ClienteController extends Controller
                     'cancelada' => $v->cancelada(),
                 ]),
             ],
+            'vales' => $cliente->vales()->orderByDesc('id')->limit(20)->get()->map(fn ($v) => $v->setRelation('cliente', null)->paraTela()),
         ]);
     }
 
