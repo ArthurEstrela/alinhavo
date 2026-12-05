@@ -2,7 +2,7 @@
 
 @php
     $dinheiro = fn ($v) => 'R$ '.number_format((float) $v, 2, ',', '.');
-    $cores = ['aguardando_pagamento' => 'bg-[#fbefd9] text-[#7a4b06]', 'pago' => 'bg-[#e3efe5] text-[#22552f]', 'cancelado' => 'bg-[#f6e1dc] text-[#8a2a1b]', 'expirado' => 'bg-[#f6e1dc] text-[#8a2a1b]'];
+    $cores = ['aguardando_pagamento' => 'bg-[#fbefd9] text-[#7a4b06]', 'pago' => 'bg-[#e3efe5] text-[#22552f]', 'em_separacao' => 'bg-[#e3efe5] text-[#22552f]', 'enviado' => 'bg-[#e3ecf5] text-[#1f3a5f]', 'pronto_retirada' => 'bg-[#e3ecf5] text-[#1f3a5f]', 'entregue' => 'bg-[#e3efe5] text-[#22552f]', 'cancelado' => 'bg-[#f6e1dc] text-[#8a2a1b]', 'expirado' => 'bg-[#f6e1dc] text-[#8a2a1b]'];
 @endphp
 
 @push('head')<meta name="robots" content="noindex">@endpush
@@ -14,6 +14,10 @@
             @switch($pedido->situacao)
                 @case('aguardando_pagamento') {{ $pedido->forma_pagamento === 'pix' ? 'Falta só pagar o Pix' : 'Pagamento em análise' }} @break
                 @case('pago') Pedido confirmado! @break
+                @case('em_separacao') Separando o seu pedido @break
+                @case('enviado') Pedido a caminho @break
+                @case('pronto_retirada') Pronto para retirar @break
+                @case('entregue') Pedido entregue @break
                 @case('expirado') O prazo do Pix acabou @break
                 @case('cancelado') Pedido cancelado @break
                 @default {{ $pedido->rotuloSituacao() }}
@@ -44,6 +48,15 @@
             </section>
         @elseif ($pedido->aguardandoPagamento())
             <p class="text-suave mt-6">O Mercado Pago está analisando o pagamento com cartão. Avisamos por e-mail assim que for aprovado.</p>
+        @elseif ($pedido->situacao === 'enviado')
+            <p class="mt-6">Seu pedido foi enviado por {{ $pedido->frete_nome }}.
+                @if ($pedido->rastreio) Código de rastreio: <a href="{{ $pedido->linkRastreio() }}" target="_blank" rel="noopener" class="text-link font-semibold underline">{{ $pedido->rastreio }}</a>.@endif</p>
+        @elseif ($pedido->situacao === 'pronto_retirada')
+            <p class="mt-6">Seu pedido está separado e pronto para retirar na loja{{ $retirada ? ': '.$retirada : '' }}.</p>
+        @elseif ($pedido->situacao === 'em_separacao')
+            <p class="mt-6">Estamos separando o seu pedido.</p>
+        @elseif ($pedido->situacao === 'entregue')
+            <p class="mt-6">Pedido entregue. Obrigado pela compra!</p>
         @elseif ($pedido->situacao === 'pago')
             <p class="mt-6">Recebemos o pagamento. {{ $pedido->entrega === 'retirada' ? 'Avisamos quando o pedido estiver separado para retirar.' : 'Avisamos por e-mail quando o pedido for enviado, com o código de rastreio.' }}</p>
         @elseif (in_array($pedido->situacao, ['expirado', 'cancelado']))

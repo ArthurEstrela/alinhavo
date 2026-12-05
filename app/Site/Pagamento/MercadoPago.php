@@ -61,6 +61,14 @@ class MercadoPago implements GatewayPagamento
         $this->verificar($this->http($loja)->put("/v1/payments/{$id}", ['status' => 'cancelled']));
     }
 
+    public function estornar(Loja $loja, string $id): void
+    {
+        $r = $this->http($loja)->withHeaders(['X-Idempotency-Key' => "estorno-{$id}"])->post("/v1/payments/{$id}/refunds");
+        if (! $r->successful()) {
+            $this->verificar($r);
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $dados
      */

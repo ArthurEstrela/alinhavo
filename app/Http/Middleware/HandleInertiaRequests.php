@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Cobranca\Cobranca;
+use App\Models\Pedido;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +49,10 @@ class HandleInertiaRequests extends Middleware
             'avisoCobranca' => fn () => $usuario?->eAdministrador() && ! $request->is('plataforma*')
                 ? app(Cobranca::class)->avisoParaLoja($usuario->loja)
                 : null,
+            // Pedidos do site pagos esperando separação (número no menu).
+            'pedidosParaSeparar' => fn () => $usuario?->eAdministrador() && ! $request->is('plataforma*')
+                ? Pedido::where('loja_id', $usuario->loja_id)->withoutGlobalScope('loja')->where('situacao', 'pago')->count()
+                : 0,
             'operador' => fn () => $request->is('plataforma*') && ($o = $request->user('plataforma'))
                 ? ['nome' => $o->nome, 'email' => $o->email]
                 : null,

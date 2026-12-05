@@ -6,6 +6,9 @@ use App\Cobranca\GatewayAsaas;
 use App\Cobranca\GatewayCobranca;
 use App\Cobranca\GatewayManual;
 use App\Site\Frete\CotadorFrete;
+use App\Site\Frete\EmissorEtiqueta;
+use App\Site\Frete\EtiquetaMelhorEnvio;
+use App\Site\Frete\EtiquetaSimulada;
 use App\Site\Frete\FreteSimulado;
 use App\Site\Frete\MelhorEnvio;
 use App\Site\Pagamento\GatewayPagamento;
@@ -32,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $simulada = fn () => config('alinhavo.site.integracoes') === 'simulada';
         $this->app->bind(GatewayPagamento::class, fn () => $simulada() ? new PagamentoSimulado : new MercadoPago);
         $this->app->bind(CotadorFrete::class, fn () => $simulada() ? new FreteSimulado : new MelhorEnvio);
+        $this->app->bind(EmissorEtiqueta::class, fn () => $simulada() ? new EtiquetaSimulada : new EtiquetaMelhorEnvio);
     }
 
     public function boot(): void

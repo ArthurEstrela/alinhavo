@@ -17,6 +17,7 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\LojaController;
 use App\Http\Controllers\NfceController;
 use App\Http\Controllers\NotaEntradaController;
+use App\Http\Controllers\PedidoSiteController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\ProdutoFotoController;
 use App\Http\Controllers\RelatorioController;
@@ -90,6 +91,12 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         Route::put('produtos/{produto}/fotos/ordem', [ProdutoFotoController::class, 'ordenar'])->name('produtos.fotos.ordenar');
         Route::put('produtos/{produto}/fotos/{foto}', [ProdutoFotoController::class, 'update'])->name('produtos.fotos.update');
         Route::delete('produtos/{produto}/fotos/{foto}', [ProdutoFotoController::class, 'destroy'])->name('produtos.fotos.destroy');
+
+        // Fase 2: pedidos do site (RF74).
+        Route::get('pedidos', [PedidoSiteController::class, 'index'])->name('pedidos.index');
+        Route::get('pedidos/{pedido}', [PedidoSiteController::class, 'show'])->name('pedidos.show');
+        Route::post('pedidos/{pedido}/{acao}', [PedidoSiteController::class, 'acao'])
+            ->whereIn('acao', ['separar', 'etiqueta', 'enviar', 'retirada', 'entregue', 'cancelar'])->name('pedidos.acao');
 
         // Fase 2: site da loja.
         Route::get('site', [ConfiguracaoSiteController::class, 'edit'])->name('site.edit');

@@ -47,4 +47,9 @@ class PagamentoSimulado implements GatewayPagamento
     {
         Cache::put("pagamento-simulado:{$id}", 'cancelled', now()->addDay());
     }
+
+    public function estornar(Loja $loja, string $id): void
+    {
+        Cache::put("pagamento-simulado:{$id}", 'refunded', now()->addDay());
+    }
 }

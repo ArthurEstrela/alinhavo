@@ -16,6 +16,11 @@ export function NavMain({ items = [], label }: { items: NavItem[]; label?: strin
                             <Link href={item.url} prefetch>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
+                                {!!item.badge && (
+                                    <span className="bg-dourado text-grafite ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold">
+                                        {item.badge}
+                                    </span>
+                                )}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

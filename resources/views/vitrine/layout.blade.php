@@ -103,6 +103,7 @@
                 @if ($loja->municipio)<span class="text-suave">{{ $loja->municipio }}/{{ $loja->uf }}</span>@endif
             </div>
             <nav class="flex flex-col gap-2">
+                <a href="{{ route('vitrine.conta') }}" class="hover:text-link">Meus pedidos</a>
                 @if ($site['sobre'])<a href="{{ route('vitrine.pagina', 'sobre') }}" class="hover:text-link">Sobre a loja</a>@endif
                 @if ($site['trocas'])<a href="{{ route('vitrine.pagina', 'trocas') }}" class="hover:text-link">Trocas e devoluções</a>@endif
             </nav>

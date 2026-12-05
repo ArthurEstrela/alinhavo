@@ -23,4 +23,7 @@ interface GatewayPagamento
 
     /** @throws FalhaPagamento */
     public function cancelar(Loja $loja, string $id): void;
+
+    /** Devolve o valor todo ao cliente. @throws FalhaPagamento */
+    public function estornar(Loja $loja, string $id): void;
 }

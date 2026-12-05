@@ -47,16 +47,16 @@ class FecharPedido
                 ? $this->gateway->pix($loja, $pedido, $pedido->reserva_ate)
                 : $this->gateway->cartao($loja, $pedido, $cartao ?? []);
         } catch (FalhaPagamento $e) {
-            $this->situacao->cancelar($pedido, 'Não foi possível criar o pagamento');
+            $this->situacao->cancelar($pedido, 'Não foi possível criar o pagamento', avisar: false);
             throw new PedidoInvalido($e->getMessage());
         } catch (Throwable $e) {
-            $this->situacao->cancelar($pedido, 'Erro ao falar com o Mercado Pago');
+            $this->situacao->cancelar($pedido, 'Erro ao falar com o Mercado Pago', avisar: false);
             report($e);
             throw new PedidoInvalido('Não foi possível falar com o Mercado Pago agora. Tente de novo em instantes.');
         }
 
         $pedido->update(['pix_copia_cola' => $resposta->pixCopiaCola, 'pix_qr_base64' => $resposta->pixQrBase64]);
-        $this->situacao->aplicar($pedido, $resposta);
+        $this->situacao->aplicar($pedido, $resposta, avisar: false); // recusa na hora: a pessoa vê na tela
         $pedido->refresh();
 
         if ($pedido->situacao === 'cancelado') {
@@ -64,6 +64,9 @@ class FecharPedido
         }
 
         $sacola->limpar();
+        if ($pedido->aguardandoPagamento()) {
+            AvisosDoPedido::cliente($pedido, 'recebido');
+        }
 
         return $pedido;
     }

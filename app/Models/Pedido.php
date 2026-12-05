@@ -29,6 +29,7 @@ class Pedido extends Model
         'frete_servico', 'frete_nome', 'frete_prazo', 'subtotal', 'frete', 'total',
         'forma_pagamento', 'parcelas', 'mp_pagamento_id', 'mp_status', 'mp_detalhe', 'pix_copia_cola', 'pix_qr_base64',
         'reserva_ate', 'pago_em', 'cancelado_em', 'motivo_cancelamento',
+        'etiqueta_id', 'etiqueta_url', 'rastreio', 'enviado_em', 'entregue_em', 'estornado',
     ];
 
     protected $hidden = ['pix_qr_base64'];
@@ -43,6 +44,9 @@ class Pedido extends Model
             'reserva_ate' => 'datetime',
             'pago_em' => 'datetime',
             'cancelado_em' => 'datetime',
+            'enviado_em' => 'datetime',
+            'entregue_em' => 'datetime',
+            'estornado' => 'boolean',
         ];
     }
 
@@ -79,6 +83,16 @@ class Pedido extends Model
     public function aguardandoPagamento(): bool
     {
         return $this->situacao === 'aguardando_pagamento';
+    }
+
+    public function linkRastreio(): ?string
+    {
+        return $this->rastreio ? 'https://www.melhorrastreio.com.br/rastreio/'.urlencode($this->rastreio) : null;
+    }
+
+    public function linkPublico(Loja $loja): string
+    {
+        return $loja->urlSite().'/pedido/'.$this->token;
     }
 
     public function registrar(string $situacao, ?string $detalhe = null, ?int $usuarioId = null): void

@@ -187,6 +187,13 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - Credenciais de cada loja em **Site › Pagamento e entrega** (Access Token e token do Melhor Envio criptografados com a APP_KEY), com "Testar as contas".
 - Venda do site não cancela pela tela de vendas: o cancelamento é pelo pedido (S10).
 
+**Site da loja – pedidos** (S10, `GestaoPedido`, `PedidoSiteController`).
+- **Pedidos do site** no menu (com o número de pedidos pagos esperando separação): filtros por situação, busca por número, nome, CPF ou e-mail.
+- Caminho: pago → em separação → (envio) etiqueta no Melhor Envio (carrinho, compra com o saldo da loja, gerar, imprimir; segue com declaração de conteúdo) → enviado, com o rastreio digitado ou buscado no Melhor Envio → entregue; ou (retirada) pronto para retirar → retirado.
+- Cancelar / registrar devolução: estorna no Mercado Pago (se o estorno falhar, nada é cancelado), devolve as peças e cancela a venda do canal site.
+- E-mails para quem comprou (RF73, `AvisoPedido`, com o nome da loja como remetente e resposta para o administrador): recebido, pago, enviado (com rastreio), pronto para retirar, cancelado, Pix vencido. A loja recebe e-mail de pedido pago. Falha de e-mail nunca trava o pedido.
+- Área do cliente (RF72): **Meus pedidos** no site, sem senha: link por e-mail que vale 30 min (assinado; resposta igual exista ou não pedido com o e-mail).
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -219,5 +226,5 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | **Feita** |
 | S8 | Site: vitrine, fotos, identidade visual (cores, fontes, logo, banners) | **Feita** |
 | S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | **Feita** (falta testar com as contas reais da loja) |
-| S10 | Site: pedidos, e-mails e área do cliente | Próxima |
-| S11 | Site: domínio próprio, SEO e entrega | A fazer |
+| S10 | Site: pedidos, e-mails e área do cliente | **Feita** |
+| S11 | Site: domínio próprio, SEO e entrega | Próxima |

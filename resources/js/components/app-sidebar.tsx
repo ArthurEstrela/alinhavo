@@ -11,6 +11,7 @@ import {
     Globe,
     House,
     Layers,
+    Package,
     PackagePlus,
     Receipt,
     ReceiptText,
@@ -34,6 +35,7 @@ const itensLoja: NavItem[] = [
 const itensAdministracao: NavItem[] = [
     { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
     { title: 'NFC-e', url: '/nfce', icon: ReceiptText },
+    { title: 'Pedidos do site', url: '/pedidos', icon: Package },
     { title: 'Site', url: '/site', icon: Globe },
     { title: 'Notas de entrada', url: '/notas', icon: FileText },
     { title: 'Entradas', url: '/entradas', icon: PackagePlus },
@@ -44,7 +46,8 @@ const itensAdministracao: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, pedidosParaSeparar } = usePage<SharedData & { pedidosParaSeparar: number }>().props;
+    const administracao = itensAdministracao.map((i) => (i.url === '/pedidos' ? { ...i, badge: pedidosParaSeparar } : i));
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
@@ -62,7 +65,7 @@ export function AppSidebar() {
 
             <SidebarContent className="gap-4 pt-4">
                 <NavMain items={itensLoja} />
-                {auth.user.eAdministrador && <NavMain items={itensAdministracao} label="ADMINISTRAÇÃO" />}
+                {auth.user.eAdministrador && <NavMain items={administracao} label="ADMINISTRAÇÃO" />}
             </SidebarContent>
 
             <SidebarFooter>

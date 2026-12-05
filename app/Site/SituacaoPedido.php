@@ -25,14 +25,14 @@ class SituacaoPedido
 {
     public function __construct(private Estoque $estoque, private GatewayPagamento $gateway) {}
 
-    public function aplicar(Pedido $pedido, RespostaPagamento $r): void
+    public function aplicar(Pedido $pedido, RespostaPagamento $r, bool $avisar = true): void
     {
         $pedido->update(['mp_pagamento_id' => $r->id, 'mp_status' => $r->status, 'mp_detalhe' => $r->detalhe]);
 
         if ($r->aprovado()) {
             $this->confirmar($pedido, $r->parcelas);
         } elseif ($r->recusado() && $pedido->aguardandoPagamento()) {
-            $this->cancelar($pedido, 'Pagamento '.($r->status === 'rejected' ? 'recusado' : 'cancelado').' pelo Mercado Pago', 'cancelado');
+            $this->cancelar($pedido, 'Pagamento '.($r->status === 'rejected' ? 'recusado' : 'cancelado').' pelo Mercado Pago', 'cancelado', avisar: $avisar);
         } elseif (in_array($r->status, ['refunded', 'charged_back'], true) && ! in_array($pedido->situacao, ['cancelado', 'expirado'], true)) {
             $pedido->registrar($pedido->situacao, $r->status === 'refunded' ? 'O Mercado Pago avisou que o pagamento foi devolvido.' : 'O cliente contestou a compra no cartão (chargeback).');
         } elseif ($r->status === 'in_process' && $pedido->aguardandoPagamento()) {
@@ -43,10 +43,10 @@ class SituacaoPedido
 
     public function confirmar(Pedido $pedido, ?int $parcelas = null): void
     {
-        DB::transaction(function () use ($pedido, $parcelas) {
+        $confirmou = DB::transaction(function () use ($pedido, $parcelas) {
             $pedido = Pedido::whereKey($pedido->id)->lockForUpdate()->first();
             if ($pedido->venda_id !== null || ! in_array($pedido->situacao, ['aguardando_pagamento', 'expirado', 'cancelado'], true)) {
-                return;
+                return false;
             }
 
             // Pagou depois de vencer a reserva: as peças precisam voltar a sair do estoque.
@@ -59,15 +59,23 @@ class SituacaoPedido
             $venda = $this->criarVenda($pedido, $parcelas);
             $pedido->update(['situacao' => 'pago', 'pago_em' => now(), 'venda_id' => $venda->id, 'parcelas' => $parcelas ?? $pedido->parcelas, 'cancelado_em' => null, 'motivo_cancelamento' => null]);
             $pedido->registrar('pago', $pedido->forma_pagamento === 'pix' ? 'Pix confirmado' : 'Cartão aprovado');
+
+            return true;
         });
+
+        if ($confirmou) {
+            $pedido->refresh();
+            AvisosDoPedido::cliente($pedido, 'pago');
+            AvisosDoPedido::lojaPedidoPago($pedido);
+        }
     }
 
-    public function cancelar(Pedido $pedido, string $motivo, string $situacao = 'cancelado', ?int $usuarioId = null): void
+    public function cancelar(Pedido $pedido, string $motivo, string $situacao = 'cancelado', ?int $usuarioId = null, bool $avisar = true): void
     {
-        DB::transaction(function () use ($pedido, $motivo, $situacao, $usuarioId) {
+        $cancelou = DB::transaction(function () use ($pedido, $motivo, $situacao, $usuarioId) {
             $pedido = Pedido::whereKey($pedido->id)->lockForUpdate()->first();
             if (in_array($pedido->situacao, ['cancelado', 'expirado'], true)) {
-                return;
+                return false;
             }
 
             foreach ($pedido->itens as $item) {
@@ -80,7 +88,13 @@ class SituacaoPedido
 
             $pedido->update(['situacao' => $situacao, 'cancelado_em' => now(), 'motivo_cancelamento' => $motivo]);
             $pedido->registrar($situacao, $motivo, $usuarioId);
+
+            return true;
         });
+
+        if ($cancelou && $avisar) {
+            AvisosDoPedido::cliente($pedido->refresh(), $situacao);
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Vitrine\CheckoutController;
+use App\Http\Controllers\Vitrine\ContaController;
 use App\Http\Controllers\Vitrine\PedidoController;
 use App\Http\Controllers\Vitrine\SacolaController;
 use App\Http\Controllers\Vitrine\VitrineController;
@@ -22,6 +23,10 @@ Route::post('finalizar/frete', [CheckoutController::class, 'frete'])->middleware
 Route::post('finalizar', [CheckoutController::class, 'store'])->name('vitrine.checkout.store');
 Route::get('pedido/{token}', [PedidoController::class, 'show'])->name('vitrine.pedido');
 Route::get('pedido/{token}/situacao', [PedidoController::class, 'situacao'])->middleware('throttle:60,1')->name('vitrine.pedido.situacao');
+Route::get('conta', [ContaController::class, 'show'])->name('vitrine.conta');
+Route::post('conta', [ContaController::class, 'enviarLink'])->name('vitrine.conta.link');
+Route::get('conta/entrar', [ContaController::class, 'entrar'])->name('vitrine.conta.entrar');
+Route::post('conta/sair', [ContaController::class, 'sair'])->name('vitrine.conta.sair');
 Route::post('pedido/{token}/simular', [PedidoController::class, 'simular'])->name('vitrine.pedido.simular');
 
 Route::get('{pagina}', [VitrineController::class, 'pagina'])->whereIn('pagina', ['sobre', 'trocas'])->name('vitrine.pagina');
