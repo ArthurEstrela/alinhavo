@@ -46,7 +46,7 @@ const recursos = [
     {
         icone: Store,
         titulo: 'Site próprio no mesmo estoque',
-        texto: 'No plano com site, a loja virtual usa o mesmo estoque do balcão: vendeu na loja, o site já sabe. Em breve.',
+        texto: 'No plano com site, a loja virtual usa o mesmo estoque do balcão: vendeu na loja, o site já sabe. Pix e cartão pelo Mercado Pago, frete e etiqueta pelo Melhor Envio, domínio próprio.',
     },
 ];
 
@@ -214,7 +214,9 @@ export default function SiteInicio({ planos, testeDias, cadastroAberto, whatsapp
                                     'Estoque por tamanho e cor',
                                     'Nota do fornecedor pelo código de barras',
                                     'Clientes, fornecedores e relatórios',
-                                    ...(i === 1 ? ['Site próprio no mesmo estoque (em breve)'] : []),
+                                    ...(i === 1
+                                        ? ['Site próprio no mesmo estoque', 'Pix, cartão e etiquetas de frete', 'Cores, fontes e logo da loja']
+                                        : []),
                                 ].map((item) => (
                                     <li key={item} className="flex items-start gap-2">
                                         <Check className={`mt-0.5 size-4 shrink-0 ${i === 1 ? 'text-dourado' : 'text-[#22552f]'}`} /> {item}
