@@ -46,7 +46,7 @@ class ExportacaoController extends Controller
 
         $zip->addFromString('vendas.csv', $this->csv(
             ['Número', 'Data', 'Canal', 'Situação', 'Cliente', 'Vendedor', 'Subtotal', 'Desconto', 'Total'],
-            DB::table('vendas as v')->leftJoin('clientes as c', 'c.id', '=', 'v.cliente_id')->join('users as u', 'u.id', '=', 'v.vendedor_id')
+            DB::table('vendas as v')->leftJoin('clientes as c', 'c.id', '=', 'v.cliente_id')->leftJoin('users as u', 'u.id', '=', 'v.vendedor_id') // venda do site não tem vendedor
                 ->where('v.loja_id', $loja)->orderBy('v.numero')
                 ->get(['v.numero', 'v.created_at', 'v.canal', 'v.situacao', 'c.nome as cliente', 'u.name as vendedor', 'v.subtotal', 'v.desconto', 'v.total'])
                 ->map(fn ($r) => [$r->numero, $r->created_at, $r->canal, $r->situacao, $r->cliente, $r->vendedor, $this->num($r->subtotal), $this->num($r->desconto), $this->num($r->total)]),
@@ -59,6 +59,33 @@ class ExportacaoController extends Controller
                 ->where('v.loja_id', $loja)->orderBy('v.numero')->orderBy('i.id')
                 ->get(['v.numero', 'p.codigo', 'p.nome', 'va.valor1', 'va.valor2', 'i.quantidade', 'i.preco_unitario', 'i.total'])
                 ->map(fn ($r) => [$r->numero, $r->codigo, $r->nome, $r->valor1, $r->valor2, $r->quantidade, $this->num($r->preco_unitario), $this->num($r->total)]),
+        ));
+
+        $zip->addFromString('caixas.csv', $this->csv(
+            ['Caixa', 'Abertura', 'Aberto por', 'Troco inicial', 'Fechamento', 'Fechado por', 'Dinheiro esperado', 'Dinheiro contado', 'Diferença'],
+            DB::table('caixas as c')->join('users as a', 'a.id', '=', 'c.aberto_por')->leftJoin('users as f', 'f.id', '=', 'c.fechado_por')
+                ->where('c.loja_id', $loja)->orderBy('c.numero')
+                ->get(['c.numero', 'c.aberto_em', 'a.name as abriu', 'c.troco_inicial', 'c.fechado_em', 'f.name as fechou', 'c.esperado', 'c.contado', 'c.diferenca_dinheiro'])
+                ->map(fn ($r) => [$r->numero, $r->aberto_em, $r->abriu, $this->num($r->troco_inicial), $r->fechado_em, $r->fechou,
+                    $this->num(json_decode((string) $r->esperado, true)['dinheiro'] ?? null), $this->num(json_decode((string) $r->contado, true)['dinheiro'] ?? null),
+                    $this->num($r->diferenca_dinheiro)]),
+        ));
+
+        $zip->addFromString('caixas_movimentos.csv', $this->csv(
+            ['Caixa', 'Data', 'Tipo', 'Valor', 'Motivo', 'Usuário'],
+            DB::table('caixa_movimentos as m')->join('caixas as c', 'c.id', '=', 'm.caixa_id')->join('users as u', 'u.id', '=', 'm.user_id')
+                ->where('m.loja_id', $loja)->orderBy('m.id')
+                ->get(['c.numero', 'm.created_at', 'm.tipo', 'm.valor', 'm.motivo', 'u.name'])
+                ->map(fn ($r) => [$r->numero, $r->created_at, $r->tipo, $this->num($r->valor), $r->motivo, $r->name]),
+        ));
+
+        $zip->addFromString('trocas.csv', $this->csv(
+            ['Troca', 'Data', 'Venda', 'Cliente', 'Motivo', 'Destino', 'Valor', 'Vale', 'Saldo do vale', 'Validade do vale'],
+            DB::table('trocas as t')->join('vendas as v', 'v.id', '=', 't.venda_id')->leftJoin('clientes as c', 'c.id', '=', 't.cliente_id')
+                ->leftJoin('vales as va', 'va.troca_id', '=', 't.id')
+                ->where('t.loja_id', $loja)->orderBy('t.numero')
+                ->get(['t.numero', 't.created_at', 'v.numero as venda', 'c.nome', 't.motivo', 't.destino', 't.valor', 'va.codigo', 'va.saldo', 'va.validade'])
+                ->map(fn ($r) => [$r->numero, $r->created_at, $r->venda, $r->nome, $r->motivo, $r->destino, $this->num($r->valor), $r->codigo, $this->num($r->saldo), $r->validade]),
         ));
 
         DB::table('notas_consumidor')->where('loja_id', $loja)->whereNotNull('xml')->whereNotNull('chave')
@@ -97,6 +124,6 @@ class ExportacaoController extends Controller
 
     private function num(mixed $valor): string
     {
-        return number_format((float) $valor, 2, ',', '');
+        return $valor === null ? '' : number_format((float) $valor, 2, ',', '');
     }
 }
