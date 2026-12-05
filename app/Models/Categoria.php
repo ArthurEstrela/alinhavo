@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceALoja;
+use App\Models\Concerns\TemSlug;
 use Database\Factories\CategoriaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,11 +16,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Categoria extends Model
 {
     /** @use HasFactory<CategoriaFactory> */
-    use HasFactory, PertenceALoja;
+    use HasFactory, PertenceALoja, TemSlug;
 
     protected $table = 'categorias';
 
-    protected $fillable = ['nome', 'atributo1', 'atributo2', 'grade', 'usa_validade', 'ativa'];
+    protected $fillable = ['nome', 'atributo1', 'atributo2', 'grade', 'usa_validade', 'ativa', 'slug'];
 
     protected function casts(): array
     {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\PertenceALoja;
+use App\Models\Concerns\TemSlug;
 use App\Support\CodigoBarras;
 use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,13 +15,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Produto extends Model
 {
     /** @use HasFactory<ProdutoFactory> */
-    use HasFactory, PertenceALoja;
+    use HasFactory, PertenceALoja, TemSlug;
 
     protected $table = 'produtos';
 
     protected $fillable = [
         'codigo', 'categoria_id', 'fornecedor_id', 'nome', 'descricao', 'ncm',
-        'preco_custo', 'preco_venda', 'exibir_no_site', 'ativo', 'estoque_minimo',
+        'preco_custo', 'preco_venda', 'exibir_no_site', 'ativo', 'estoque_minimo', 'destaque', 'slug',
     ];
 
     protected function casts(): array
@@ -29,6 +30,7 @@ class Produto extends Model
             'preco_custo' => 'decimal:2',
             'preco_venda' => 'decimal:2',
             'exibir_no_site' => 'boolean',
+            'destaque' => 'boolean',
             'ativo' => 'boolean',
         ];
     }
@@ -53,6 +55,11 @@ class Produto extends Model
     public function fornecedor(): BelongsTo
     {
         return $this->belongsTo(Fornecedor::class);
+    }
+
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(ProdutoFoto::class)->orderBy('ordem')->orderBy('id');
     }
 
     public function variacoes(): HasMany

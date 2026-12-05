@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
+            input: ['resources/css/app.css', 'resources/js/app.tsx', 'resources/css/vitrine.css', 'resources/js/vitrine.ts'],
             ssr: 'resources/js/ssr.jsx',
             refresh: true,
         }),

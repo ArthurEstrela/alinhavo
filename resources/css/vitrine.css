@@ -1,0 +1,41 @@
+/* Site das lojas. As cores e fontes vêm da identidade visual de cada loja (App\Site\Tema). */
+@import 'tailwindcss' source(none);
+@source '../views/vitrine';
+@source '../js/vitrine.ts';
+
+@theme inline {
+    --color-fundo: var(--cor-fundo);
+    --color-texto: var(--cor-texto);
+    --color-suave: var(--cor-texto-suave);
+    --color-borda: var(--cor-borda);
+    --color-superficie: var(--cor-superficie);
+    --color-primaria: var(--cor-primaria);
+    --color-sobre-primaria: var(--cor-sobre-primaria);
+    --color-destaque: var(--cor-destaque);
+    --color-sobre-destaque: var(--cor-sobre-destaque);
+    --color-link: var(--cor-link);
+    --font-titulo: var(--fonte-titulo);
+    --font-texto: var(--fonte-texto);
+}
+
+html {
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    -webkit-font-smoothing: antialiased;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.rolagem-sem-barra {
+    scrollbar-width: none;
+}
+.rolagem-sem-barra::-webkit-scrollbar {
+    display: none;
+}
+
+.texto-rico p + p {
+    margin-top: 0.75rem;
+}

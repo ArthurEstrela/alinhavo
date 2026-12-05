@@ -30,6 +30,12 @@ class Loja extends Model
         'motivo_suspensao',
         'suspensa_por',
         'termos_versao',
+        'site_ativo',
+        'site_config',
+        'site_logo',
+        'dominio_proprio',
+        'estoque_seguranca',
+        'reserva_pix_minutos',
         'margem_padrao',
         'estoque_minimo_padrao',
         'uf',
@@ -49,6 +55,8 @@ class Loja extends Model
             'plano' => Plano::class,
             'ativa' => 'boolean',
             'suspensa_em' => 'datetime',
+            'site_ativo' => 'boolean',
+            'site_config' => 'array',
             'margem_padrao' => 'decimal:2',
             'estoque_minimo_padrao' => 'integer',
             'ambiente_sefaz' => 'integer',
@@ -61,6 +69,21 @@ class Loja extends Model
             'nfce_csc' => 'encrypted',
             'nfce_prazo_cancelamento' => 'integer',
         ];
+    }
+
+    /** Endereço do site da loja: domínio próprio ou {slug}.{dominio dos sites}. */
+    public function urlSite(): string
+    {
+        $app = parse_url((string) config('app.url'));
+        $esquema = $app['scheme'] ?? 'https';
+
+        if ($this->dominio_proprio) {
+            return "https://{$this->dominio_proprio}";
+        }
+
+        $porta = isset($app['port']) ? ':'.$app['port'] : '';
+
+        return "{$esquema}://{$this->slug}.".config('alinhavo.site.dominio').$porta;
     }
 
     public function assinatura(): HasOne

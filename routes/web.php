@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CertificadoController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ConferenciaNotaController;
+use App\Http\Controllers\ConfiguracaoSiteController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\EtiquetaController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\LojaController;
 use App\Http\Controllers\NfceController;
 use App\Http\Controllers\NotaEntradaController;
 use App\Http\Controllers\ProdutoController;
+use App\Http\Controllers\ProdutoFotoController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SefazController;
 use App\Http\Controllers\SiteController;
@@ -82,6 +84,22 @@ Route::middleware(['auth', 'aceite'])->group(function () {
         Route::post('produtos', [ProdutoController::class, 'store'])->name('produtos.store');
         Route::get('produtos/{produto}/editar', [ProdutoController::class, 'edit'])->name('produtos.edit');
         Route::put('produtos/{produto}', [ProdutoController::class, 'update'])->name('produtos.update');
+        Route::post('produtos/{produto}/fotos', [ProdutoFotoController::class, 'store'])->name('produtos.fotos.store');
+        Route::put('produtos/{produto}/fotos/ordem', [ProdutoFotoController::class, 'ordenar'])->name('produtos.fotos.ordenar');
+        Route::put('produtos/{produto}/fotos/{foto}', [ProdutoFotoController::class, 'update'])->name('produtos.fotos.update');
+        Route::delete('produtos/{produto}/fotos/{foto}', [ProdutoFotoController::class, 'destroy'])->name('produtos.fotos.destroy');
+
+        // Fase 2: site da loja.
+        Route::get('site', [ConfiguracaoSiteController::class, 'edit'])->name('site.edit');
+        Route::put('site', [ConfiguracaoSiteController::class, 'update'])->name('site.update');
+        Route::get('site/aparencia', [ConfiguracaoSiteController::class, 'aparencia'])->name('site.aparencia');
+        Route::put('site/aparencia', [ConfiguracaoSiteController::class, 'salvarAparencia'])->name('site.aparencia.update');
+        Route::post('site/logo', [ConfiguracaoSiteController::class, 'logo'])->name('site.logo');
+        Route::delete('site/logo', [ConfiguracaoSiteController::class, 'removerLogo'])->name('site.logo.destroy');
+        Route::post('site/banners', [ConfiguracaoSiteController::class, 'criarBanner'])->name('site.banners.store');
+        Route::put('site/banners/ordem', [ConfiguracaoSiteController::class, 'ordenarBanners'])->name('site.banners.ordenar');
+        Route::post('site/banners/{banner}', [ConfiguracaoSiteController::class, 'atualizarBanner'])->name('site.banners.update');
+        Route::delete('site/banners/{banner}', [ConfiguracaoSiteController::class, 'apagarBanner'])->name('site.banners.destroy');
         Route::patch('produtos/{produto}/situacao', [ProdutoController::class, 'alternarSituacao'])->name('produtos.situacao');
         Route::get('etiquetas', EtiquetaController::class)->name('etiquetas');
 

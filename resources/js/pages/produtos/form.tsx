@@ -1,4 +1,5 @@
 import { Campo, classeCampo } from '@/components/campo';
+import { FotosProduto, type FotoTela } from '@/components/fotos-produto';
 import InputError from '@/components/input-error';
 import { Cabecalho } from '@/components/pagina';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,10 @@ interface ProdutoEdicao {
     precoCusto: string;
     precoVenda: string;
     exibirNoSite: boolean;
+    destaque: boolean;
+    fotos: FotoTela[];
+    cores: string[];
+    urlSite: string | null;
     estoqueMinimo: number | null;
     ativo: boolean;
     variacoes: VariacaoExistente[];
@@ -109,6 +114,7 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
         preco_custo: paraCampo(produto?.precoCusto),
         preco_venda: paraCampo(produto?.precoVenda),
         exibir_no_site: produto?.exibirNoSite ?? true,
+        destaque: produto?.destaque ?? false,
         estoque_minimo: produto?.estoqueMinimo != null ? String(produto.estoqueMinimo) : '',
     });
     const { data, setData, processing, errors } = form;
@@ -438,6 +444,19 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
                                 <b>Exibir no site</b> <span className="text-muted-foreground">(quando a loja virtual estiver no ar)</span>
                             </span>
                         </label>
+                        {data.exibir_no_site && (
+                            <label className="bg-card -mt-3 flex items-center gap-3 rounded-xl border p-4 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={data.destaque}
+                                    onChange={(e) => setData('destaque', e.target.checked)}
+                                    className="size-4 accent-[#1c1b19]"
+                                />
+                                <span>
+                                    <b>Destaque</b> <span className="text-muted-foreground">(aparece primeiro na página inicial do site)</span>
+                                </span>
+                            </label>
+                        )}
 
                         <div className="flex gap-3">
                             <Button type="submit" className="h-11" disabled={processing}>
@@ -449,6 +468,16 @@ export default function ProdutoForm({ produto, categorias, fornecedores, margemP
                             </Button>
                         </div>
                     </form>
+                )}
+                {produto && (
+                    <>
+                        <FotosProduto produtoId={produto.id} fotos={produto.fotos} cores={produto.cores} />
+                        {produto.urlSite && (
+                            <a href={produto.urlSite} target="_blank" rel="noopener" className="text-dourado-texto text-sm font-semibold">
+                                Ver no site →
+                            </a>
+                        )}
+                    </>
                 )}
             </div>
         </AppLayout>

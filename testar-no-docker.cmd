@@ -51,6 +51,7 @@ echo.
 echo   Administrador:  admin@mdiniz.test    senha: senha123
 echo   Vendedora:      juliana@mdiniz.test  senha: senha123
 echo   Outra loja:     admin@exemplo.test   senha: senha123
+echo   Site da loja:   http://m-diniz-multimarcas.localhost:8000
 echo   Plataforma:     plataforma@alinhavo.test  senha: senha123  (em http://localhost:8000/plataforma)
 echo.
 echo   SEFAZ simulada: em Notas de entrada, leia a chave

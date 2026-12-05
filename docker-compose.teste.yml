@@ -40,7 +40,7 @@ services:
     environment:
       <<: *ambiente
       AUTORUN_ENABLED: "true"
-      AUTORUN_LARAVEL_STORAGE_LINK: "false"
+      AUTORUN_LARAVEL_STORAGE_LINK: "true"
       SSL_MODE: "off"
       NGINX_LISTEN_IP_PROTOCOL: "ipv4"
     ports:

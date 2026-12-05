@@ -151,6 +151,10 @@ class ProdutoController extends Controller
                 'precoCusto' => (string) $produto->preco_custo,
                 'precoVenda' => (string) $produto->preco_venda,
                 'exibirNoSite' => $produto->exibir_no_site,
+                'destaque' => $produto->destaque,
+                'fotos' => $produto->fotos()->get()->map->paraTela(),
+                'cores' => $produto->variacoes()->reorder()->where('ativa', true)->whereNotNull('valor2')->distinct()->orderBy('valor2')->pluck('valor2'),
+                'urlSite' => $loja->site_ativo ? $loja->urlSite().'/p/'.$produto->slug : null,
                 'estoqueMinimo' => $produto->estoque_minimo,
                 'ativo' => $produto->ativo,
                 'variacoes' => $produto->variacoes()->where('ativa', true)->get()->map(fn (Variacao $v) => [

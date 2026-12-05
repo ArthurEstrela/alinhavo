@@ -15,11 +15,15 @@ use App\Models\Operador;
 use App\Models\Produto;
 use App\Models\User;
 use App\Models\Variacao;
+use App\Site\Imagens;
+use App\Site\Tema;
 use App\Support\LojaAtual;
 use App\Vendas\CancelarVenda;
 use App\Vendas\RegistrarVenda;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Intervention\Image\ImageManager;
 
 /**
  * Dados de desenvolvimento. Senha de todos: "senha123".
@@ -53,6 +57,19 @@ class DatabaseSeeder extends Seeder
             'telefone' => '64992338871',
             'ambiente_sefaz' => 2,
             'nfce_ativa' => true,
+            // Site de exemplo (fase 2): m-diniz-multimarcas.localhost:8000
+            'site_ativo' => true,
+            'site_config' => [
+                'cor_primaria' => '#1c1b19',
+                'cor_destaque' => '#c6a15b',
+                'cor_fundo' => '#faf8f4',
+                'fontes' => 'classica',
+                'faixa' => 'Até 4x sem juros · Enviamos para todo o Brasil',
+                'sobre' => "Moda feminina, masculina e infantil, moda praia e semijoias em Orizona-GO.\nEnviamos para todo o Brasil.",
+                'trocas' => "Você tem 7 dias depois de receber para trocar ou devolver, com a etiqueta.\nFale com a gente pelo WhatsApp.",
+                'whatsapp' => '64992338871',
+                'instagram' => 'mdinizmultimarcas',
+            ],
         ]);
 
         $admin = User::create([
@@ -77,6 +94,7 @@ class DatabaseSeeder extends Seeder
             $this->vendasDeExemplo($admin, $juliana);
         });
         $this->mensalidadeDeExemplo($mdiniz);
+        app(LojaAtual::class)->comLoja($mdiniz->id, fn () => $this->fotosDeExemplo());
 
         $outra = Loja::create([
             'nome' => 'Loja Exemplo',
@@ -229,5 +247,36 @@ class DatabaseSeeder extends Seeder
         $cobranca->gerarFaturas($assinatura);
         $assinatura->faturas()->reorder('vencimento')->get()->slice(0, -1)
             ->each(fn ($f) => $cobranca->registrarPagamento($f, $f->vencimento->copy()->subDays(2), 'Pix'));
+    }
+
+    /**
+     * Fotos de exemplo geradas na hora (blocos na cor da peça), para o site não ficar vazio.
+     * Numa loja de verdade, as fotos sobem pela tela do produto.
+     */
+    private function fotosDeExemplo(): void
+    {
+        $tons = ['Preta' => '#2b2a28', 'Branca' => '#ece8e1', 'Azul-marinho' => '#22304a', 'Azul claro' => '#9db6cf', 'Azul médio' => '#5677a0',
+            'Azul escuro' => '#2c3e5c', 'Rosa' => '#e7b8c2', 'Branco' => '#f1ede6', 'Dourado' => '#c6a15b', 'Dourada' => '#c6a15b', 'Prateada' => '#b9bcc0', 'Estampado' => '#d98c5f'];
+        $gerente = ImageManager::gd();
+
+        Produto::with('variacoes')->get()->each(function (Produto $produto, int $i) use ($tons, $gerente) {
+            $cores = $produto->variacoes->pluck('valor2')->filter()->unique()->values();
+            foreach ($cores->isEmpty() ? collect([null]) : $cores as $ordem => $cor) {
+                foreach ([0, 1] as $lado) {
+                    $tom = $tons[$cor] ?? '#b8a88a';
+                    $imagem = $gerente->create(900, 1200)->fill($lado ? Tema::misturar('#ffffff', $tom, 0.18) : $tom);
+                    $imagem->drawRectangle(150, 260, function ($r) use ($tom) {
+                        $r->size(600, 680);
+                        $r->background(Tema::misturar('#ffffff', $tom, 0.25));
+                    });
+                    $arquivo = tempnam(sys_get_temp_dir(), 'foto').'.png';
+                    $imagem->toPng()->save($arquivo);
+                    $guardada = Imagens::guardar(new UploadedFile($arquivo, 'foto.png', 'image/png', null, true), 'fotos/'.$produto->loja_id);
+                    $produto->fotos()->create([...$guardada, 'cor' => $cor, 'ordem' => $ordem * 2 + $lado]);
+                    @unlink($arquivo);
+                }
+            }
+            $produto->update(['destaque' => $i < 4]);
+        });
     }
 }

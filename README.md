@@ -169,6 +169,14 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 - `/cadastro`: a loja se cadastra sozinha (RF62) com teste grátis de `ALINHAVO_TESTE_DIAS`, aceita os termos ali mesmo e já entra. Já vem com as categorias de moda. Proteções: campo escondido contra robôs e limite de 10 tentativas por hora por IP. `ALINHAVO_CADASTRO_ABERTO=false` fecha o cadastro. Aviso de loja nova por e-mail em `ALINHAVO_AVISAR_CADASTRO`.
 - O Início mostra os **primeiros passos** para o administrador de loja nova (dados fiscais, certificado, produtos, vendedores, primeira venda) até tudo estar feito.
 
+**Site da loja – vitrine** (fase 2, `App\Site`, `resources/views/vitrine`).
+- Cada loja tem um site em `{slug}.{ALINHAVO_DOMINIO_SITES}` ou no domínio próprio (`lojas.dominio_proprio`). O sistema só responde no host do `APP_URL` (rotas com `domain`); qualquer outro host cai em `routes/vitrine.php`, e `ResolverLojaDaVitrine` acha a loja pelo endereço e define a `LojaAtual`. No teste local: `http://m-diniz-multimarcas.localhost:8000`.
+- Vitrine em Blade gerado no servidor (o Google lê), Tailwind próprio (`resources/css/vitrine.css`) e Alpine (`resources/js/vitrine.ts`). Início com banners, destaques e novidades; categoria (um grupo como "Feminino" junta "Feminino › ..."), busca, filtros de tamanho/cor/preço, página do produto com fotos da cor escolhida e disponibilidade por tamanho, dados estruturados (schema.org Product).
+- Disponível no site = estoque − **estoque de segurança** da loja (padrão 1: a última peça só vende no balcão). Esgotados somem, salvo "mostrar esgotados".
+- Identidade visual (`Tema`): cor principal, destaque e fundo, com o texto em cima de cada cor calculado para contraste WCAG AA e a cor de link escurecida se precisar; cinco pares de fontes (Bunny Fonts); logo; faixa do topo; até 8 banners. Cores inválidas voltam ao padrão (nada de CSS injetado); link de banner só `/...` ou `https://`.
+- Fotos (`Imagens`): WebP em 400, 800 e 1600 px no disco `ALINHAVO_DISCO_IMAGENS` (padrão `public`, endereço relativo `/storage/...`, que funciona em qualquer domínio). Cada foto pode ser ligada a uma cor.
+- Site desligado só abre com o link de pré-visualização (assinado, vale 2 horas, `noindex`). Só o plano Loja física + site liga o site.
+
 **Carga inicial** (`App\Importacao\PlanilhaProdutos`): CSV do Excel brasileiro (ponto e vírgula, Windows-1252, vírgula decimal) ou UTF-8 com vírgula. Confere tudo e mostra os erros por linha antes; só grava quando a pessoa confirma.
 
 **Conferência da nota** (`App\Fiscal\ConferenciaNota`).
@@ -199,3 +207,7 @@ Imagem Docker (`Dockerfile`) e `docker-compose.producao.yml` com o sistema, o ag
 | 1.5b | Painel da plataforma: cadastro, suspensão e reativação de lojas | **Feita** |
 | 1.5c | Cobrança recorrente, termos de uso, LGPD | **Feita** (falta revisar os textos com advogado e testar o Asaas no sandbox) |
 | 1.5d | Página de vendas do Alinhavo e cadastro com teste grátis | **Feita** |
+| S8 | Site: vitrine, fotos, identidade visual (cores, fontes, logo, banners) | **Feita** |
+| S9 | Site: sacola e checkout (Mercado Pago, Melhor Envio) | Próxima |
+| S10 | Site: pedidos, e-mails e área do cliente | A fazer |
+| S11 | Site: domínio próprio, SEO e entrega | A fazer |

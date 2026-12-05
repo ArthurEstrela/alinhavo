@@ -66,4 +66,13 @@ return [
         'whatsapp' => env('ALINHAVO_WHATSAPP'), // só números, com DDI e DDD: 5564999999999
         'avisar_email' => env('ALINHAVO_AVISAR_CADASTRO'), // e-mail que recebe aviso de loja nova
     ],
+
+    /*
+    | Site de cada loja (fase 2). Cada loja fica em {slug}.{dominio} ou no domínio próprio.
+    | No teste local, *.localhost já aponta para o seu computador: m-diniz-multimarcas.localhost:8000
+    */
+    'site' => [
+        'dominio' => env('ALINHAVO_DOMINIO_SITES', 'localhost'),
+        'disco_imagens' => env('ALINHAVO_DISCO_IMAGENS', 'public'),
+    ],
 ];

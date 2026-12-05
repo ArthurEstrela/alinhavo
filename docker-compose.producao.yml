@@ -9,7 +9,7 @@ services:
     env_file: .env
     environment:
       AUTORUN_ENABLED: "true"            # migrations e caches do Laravel ao subir
-      AUTORUN_LARAVEL_STORAGE_LINK: "false"
+      AUTORUN_LARAVEL_STORAGE_LINK: "true"
       SSL_MODE: "off"                    # o HTTPS fica no Caddy
       NGINX_LISTEN_IP_PROTOCOL: "ipv4"   # algumas VPS vêm sem IPv6; o Caddy fala em IPv4 pela rede interna
     volumes:
